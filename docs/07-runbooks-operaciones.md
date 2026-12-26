@@ -465,6 +465,91 @@ update-desktop-database ~/.local/share/applications
   WINEPREFIX="$HOME/.wine-esword" wineserver -k
   ```
 
+---
+
+## Runbook 10: Acceso Remoto Endurecido, Control Diario (`ssh-ctl`) y Rescate por SSH en LAN
+
+Este procedimiento documenta la operación del servidor SSH endurecido, el firewall `ufw` con limitación de tasa (*rate-limiting*) y el protocolo de recuperación remota ante fallos de la sesión gráfica (Hyprland/Wayland) o rotura física de pantalla.
+
+### 1. Política de Seguridad SSH y Firewall (`setup/etc/ssh-hardening.conf` + `ufw`)
+
+El aprovisionamiento base ([setup/instalar.sh](../setup/instalar.sh)) instala `openssh-server` y `ufw`, despliega [ssh-hardening.conf](../setup/etc/ssh-hardening.conf) en `/etc/ssh/sshd_config.d/99-hardening.conf`, valida la sintaxis con `sshd -t` y habilita `ssh.service` al arranque.
+
+| Contexto de Origen | Directiva `sshd` Efectiva | Regla `ufw` (`22/tcp`) | Comportamiento |
+| :--- | :--- | :--- | :--- |
+| **Externo / Internet** | `PasswordAuthentication no`, `AuthenticationMethods publickey` | `DENY IN` (política por defecto) | Tráfico bloqueado por firewall; incluso si se expusiera el puerto, `sshd` exige llave pública exclusivamente. |
+| **LAN Privada RFC 1918 y Loopback** (`127.0.0.1`, `::1`, `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) | `PasswordAuthentication yes`, `AuthenticationMethods publickey password` | `LIMIT IN` (agnóstico de interfaz Wi-Fi/Ethernet) | Acepta llave pública o contraseña; `ufw limit` bloquea automáticamente IPs que inicien 6 o más conexiones en 30 segundos. |
+| **Global (todos los orígenes)** | `PermitRootLogin no`, `AllowUsers jorge`, `PermitEmptyPasswords no`, `MaxAuthTries 3`, `LoginGraceTime 30` | `default deny incoming`, `default allow outgoing` | Prohibición de acceso `root`, cifrado moderno (`chacha20-poly1305`, `aes256-gcm`, `curve25519-sha256`) y registro `LogLevel VERBOSE`. |
+
+```mermaid
+flowchart TD
+    Client["Cliente SSH entrante (puerto 22/tcp)"] --> UFW{"UFW: origen en RFC 1918?"}
+    UFW -- "No" --> Drop["Paquete descartado (default deny)"]
+    UFW -- "Si" --> Rate{"UFW limit: >= 6 intentos en 30s?"}
+    Rate -- "Si" --> Throttle["Bloqueo temporal automatico"]
+    Rate -- "No" --> SSHD["sshd (99-hardening.conf)"]
+    SSHD --> UserCheck{"Usuario == jorge y no root?"}
+    UserCheck -- "No" --> Reject["Conexion rechazada"]
+    UserCheck -- "Si" --> Match{"Match Address RFC 1918 / loopback?"}
+    Match -- "No" --> PubOnly["Solo publickey"]
+    Match -- "Si" --> DualAuth["publickey O password (MaxAuthTries 3)"]
+    PubOnly --> Shell["Sesion interactiva"]
+    DualAuth --> Shell
+```
+
+### 2. Operación Diaria con `ssh-ctl`
+
+El script declarativo [ssh-ctl](../raw_configs/scripts/ssh-ctl) (enlazado en `~/.local/bin/ssh-ctl`) permite gestionar `ssh.service` sin memorizar comandos largos ni deshabilitar la vía de rescate tras reinicio:
+
+| Comando | Acción sobre `ssh.service` | Estado tras reinicio | Caso de uso |
+| :--- | :--- | :--- | :--- |
+| `ssh-ctl` / `ssh-ctl status` | Solo lectura | Sin cambios | Consultar estado del servicio y obtener `ssh jorge@<IP>` para todas las interfaces IPv4 activas. |
+| `ssh-ctl on` | `sshd -t` + `systemctl enable --now ssh` | Activo (`enabled`) | Reactivar SSH y asegurar disponibilidad al arranque. |
+| `ssh-ctl off` | `systemctl stop ssh` | Activo (`enabled`) | Cerrar el puerto 22 durante la sesión actual en redes Wi-Fi públicas sin perder el rescate tras reinicio. |
+| `ssh-ctl toggle` | Alterna `on` / `off` | Activo (`enabled`) | Cambio rápido de estado en la sesión actual. |
+| `ssh-ctl disable` | `systemctl disable --now ssh` | Inactivo (`disabled`) | Apagado persistente incluso después de reiniciar. |
+
+> [!WARNING]
+> Las redes Wi-Fi públicas (universidades, cafeterías, hoteles) también asignan direcciones privadas RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`). Al conectarse a una red no confiable, ejecutar `ssh-ctl off` para cerrar el puerto 22 durante esa sesión.
+
+### 3. Procedimiento de Rescate ante Fallo Gráfico o Rotura de Pantalla
+
+#### Escenario A: Fallo de sesión gráfica (SDDM devuelve al login)
+1. Ingresar desde otra máquina en la misma LAN mediante `ssh jorge@<IP>` (o localmente por TTY con `Ctrl + Alt + F3`).
+2. Inspeccionar el último crash report de Hyprland y los logs de SDDM:
+   ```bash
+   ls -lt ~/.cache/hyprland/ | head -n 5
+   tail -n 50 "$(ls -t ~/.cache/hyprland/hyprlandCrashReport*.txt | head -n 1)"
+   sudo journalctl -u sddm -b --no-pager | tail -n 50
+   ```
+3. Corregir la configuración en `~/dotfiles-nix`, reaplicar Home Manager y validar el Flake:
+   ```bash
+   cd ~/dotfiles-nix
+   ./switch && nix flake check .
+   sudo systemctl reboot
+   ```
+
+> [!IMPORTANT]
+> Nunca declarar `AQ_DRM_DEVICES` con rutas `/dev/dri/by-path/pci-0000:00:02.0-card` en Hyprland: Aquamarine interpreta `:` como delimitador de lista de GPUs, fragmenta la ruta en segmentos inexistentes y aborta `CBackend::create()` impidiendo el inicio de la sesión gráfica.
+
+#### Escenario B: Rotura física de pantalla
+1. Encender la laptop conectada a la red Wi-Fi habitual o mediante cable Ethernet (las reglas `ufw limit` no están atadas a un nombre de interfaz).
+2. Esperar el arranque de red y `ssh.service` (~20 segundos) y conectar desde otro equipo de la LAN:
+   ```bash
+   ssh jorge@<IP_DE_LA_LAPTOP>
+   ```
+
+### 4. Comandos de Verificación y Auditoría de SSH
+
+Para comprobar la sintaxis y verificar que `Match Address` aplica la política diferenciada entre LAN y origen externo:
+```bash
+sudo sshd -t
+sudo sshd -T -C user=jorge,host=192.168.1.50,addr=192.168.1.50 | grep -E "^(passwordauthentication|authenticationmethods|permitrootlogin|allowusers) "
+sudo sshd -T -C user=jorge,host=8.8.8.8,addr=8.8.8.8 | grep -E "^(passwordauthentication|authenticationmethods|permitrootlogin|allowusers) "
+sudo ufw status numbered
+```
+
+
 
 
 
