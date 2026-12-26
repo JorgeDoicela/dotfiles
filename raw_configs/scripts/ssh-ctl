@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Descripcion: Control rapido del servidor SSH local (on/off/disable/toggle/status)
+# Uso: ssh-ctl [status|on|off|disable|toggle]
+# Requiere: systemd (systemctl), ip, sudo (para cambios de estado)
+
+set -euo pipefail
+IFS=$'\n\t'
+
+readonly SERVICE="ssh"
+readonly USER_NAME="${USER:-jorge}"
+
+show_ips() {
+    local ips
+    ips="$(ip -4 -o addr show scope global 2>/dev/null | awk '{split($4, a, "/"); print $2 " -> " a[1]}')"
+    if [ -n "$ips" ]; then
+        echo "Direcciones LAN:"
+        while IFS= read -r entry; do
+            local iface ip_addr
+            iface="${entry%% -> *}"
+            ip_addr="${entry#* -> }"
+            printf "  %-10s ssh %s@%s\n" "[$iface]" "$USER_NAME" "$ip_addr"
+        done <<< "$ips"
+    else
+        echo "Direcciones LAN: sin interfaz IPv4 activa"
+    fi
+}
+
+show_status() {
+    local active enabled
+    active="$(systemctl is-active "$SERVICE" 2>/dev/null || true)"
+    enabled="$(systemctl is-enabled "$SERVICE" 2>/dev/null || true)"
+    echo "SSH servicio : ${active:-desconocido} (arranque: ${enabled:-desconocido})"
+    show_ips
+}
+
+cmd_on() {
+    sudo sshd -t
+    sudo systemctl enable --now "$SERVICE"
+    show_status
+}
+
+cmd_off() {
+    # Detiene SSH en la sesion actual (ideal para Wi-Fi publicas) manteniendo enabled para rescate tras reinicio
+    sudo systemctl stop "$SERVICE"
+    show_status
+}
+
+cmd_disable() {
+    # Apagado persistente incluso tras reinicio
+    sudo systemctl disable --now "$SERVICE"
+    show_status
+}
+
+cmd_toggle() {
+    if systemctl is-active --quiet "$SERVICE"; then
+        cmd_off
+    else
+        cmd_on
+    fi
+}
+
+usage() {
+    cat <<'EOF'
+Uso: ssh-ctl [comando]
+
+Comandos:
+  status   Muestra estado de ssh.service y direcciones LAN (por defecto)
+  on       Valida configuracion, habilita al arranque y enciende SSH
+  off      Detiene SSH en la sesion actual (mantiene arranque habilitado para rescate)
+  disable  Detiene y deshabilita SSH de forma persistente
+  toggle   Alterna entre encendido y apagado (sesion actual)
+EOF
+}
+
+case "${1:-status}" in
+    status)  show_status ;;
+    on)      cmd_on ;;
+    off)     cmd_off ;;
+    disable) cmd_disable ;;
+    toggle)  cmd_toggle ;;
+    -h|--help|help) usage ;;
+    *)
+        echo "Error: comando desconocido '${1}'." >&2
+        usage >&2
+        exit 1
+        ;;
+esac

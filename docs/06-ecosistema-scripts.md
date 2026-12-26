@@ -208,5 +208,17 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 * **[lockscreen-splash.sh](../raw_configs/scripts/lockscreen-splash.sh):** Script auxiliar para generación/visualización de pantalla de bloqueo.
 * **[check-kbd-backlight-boot.sh](../raw_configs/scripts/check-kbd-backlight-boot.sh)** y **[set-kbd-backlight-half.sh](../raw_configs/scripts/set-kbd-backlight-half.sh):** Control de retroiluminación del teclado en laptops Dell (apagado en arranque y ajuste al 50%).
 
+---
+
+## 14. Control Rápido de Acceso SSH (`ssh-ctl`)
+
+* **Ubicación:** [raw_configs/scripts/ssh-ctl](../raw_configs/scripts/ssh-ctl) enlazado a `~/.local/bin/ssh-ctl`.
+* **Propósito:** Administrar el servidor SSH local en un comando sin perder la capacidad de rescate ante fallos gráficos o de pantalla:
+  * `ssh-ctl` / `ssh-ctl status`: muestra el estado actual (`active`/`enabled`) y los comandos `ssh jorge@<IP>` listos para todas las interfaces IPv4 activas.
+  * `ssh-ctl on`: valida `sshd -t`, habilita al arranque y enciende `ssh.service`.
+  * `ssh-ctl off`: detiene `ssh.service` en la sesión actual (recomendado en Wi-Fi públicas), manteniendo `enabled` al arranque como vía de rescate tras reinicio.
+  * `ssh-ctl disable`: detiene y deshabilita `ssh.service` de forma persistente.
+  * `ssh-ctl toggle`: alterna entre encendido y apagado en la sesión actual.
+
 
 

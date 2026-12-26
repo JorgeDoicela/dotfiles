@@ -78,6 +78,12 @@
     executable = true;
   };
 
+  # Control rapido de servidor SSH local (on/off/disable/toggle/status)
+  home.file.".local/bin/ssh-ctl" = {
+    source = ../raw_configs/scripts/ssh-ctl;
+    executable = true;
+  };
+
   # Control de energía y rendimiento GPU AMD (declarativo para atajos de teclado)
   home.file.".local/bin/gpu-performance" = {
     source = ../setup/amdgpu/amdgpu-performance;

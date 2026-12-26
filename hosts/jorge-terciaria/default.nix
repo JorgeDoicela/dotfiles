@@ -16,7 +16,6 @@
       "--render-node-override=/dev/dri/by-path/pci-0000:00:02.0-render"
     ];
     hyprHostEnv = [
-      "AQ_DRM_DEVICES,/dev/dri/by-path/pci-0000:00:02.0-card"
       "LIBVA_DRIVER_NAME,iHD"
       "DRI_PRIME,0"
       "VK_DRIVER_FILES,/usr/share/vulkan/icd.d/intel_icd.json"
@@ -27,10 +26,11 @@
     scrollFactor = "0.27";      # Punto medio fino calibrado para el touchpad
   };
 
-  # Aislamiento PCI persistente en iGPU Intel UHD 620 (0000:00:02.0 / 8086:5917)
-  # Evita que navegadores o Vulkan despierten la dGPU AMD Radeon R7 M360 (D3cold)
+  # Aislamiento en iGPU Intel UHD 620 (0000:00:02.0 / 8086:5917)
+  # Nota: No declarar AQ_DRM_DEVICES con rutas /dev/dri/by-path/* porque Aquamarine usa ':' como delimitador de dispositivos;
+  # además la dGPU AMD (01:00.0) carece de salidas KMS y Aquamarine la descarta automáticamente.
+  # Estas variables evitan que navegadores, VA-API o Vulkan despierten la dGPU AMD Radeon R7 M360 (D3cold).
   home.sessionVariables = {
-    AQ_DRM_DEVICES = "/dev/dri/by-path/pci-0000:00:02.0-card";
     LIBVA_DRIVER_NAME = "iHD";
     DRI_PRIME = "0";
     VK_DRIVER_FILES = "/usr/share/vulkan/icd.d/intel_icd.json";

@@ -165,6 +165,8 @@ apt-get update
 apt-get install -y --no-install-recommends \
     curl \
     git \
+    openssh-server \
+    ufw \
     earlyoom \
     sddm \
     qml6-module-qtquick-layouts \
@@ -237,10 +239,27 @@ for mount_file in /usr/share/gvfs/mounts/network.mount /usr/share/gvfs/mounts/ws
     fi
 done
 
-# 8.2 Demonio defensivo de gestión de memoria OOM (earlyoom)
+# 8.2 Demonio defensivo de gestión de memoria OOM (earlyoom) y validación de SSH
 echo "=> Habilitando earlyoom para prevención activa de freeze por swap thrashing..."
 systemctl daemon-reload
 systemctl enable --now earlyoom || true
+
+if command -v sshd >/dev/null 2>&1; then
+    echo "=> Validando y habilitando servidor SSH endurecido..."
+    sshd -t
+    systemctl enable --now ssh
+    systemctl reload ssh || true
+fi
+
+if command -v ufw >/dev/null 2>&1; then
+    echo "=> Configurando firewall UFW (deny incoming + SSH rate-limited solo en LAN RFC1918)..."
+    ufw default deny incoming >/dev/null
+    ufw default allow outgoing >/dev/null
+    ufw limit from 10.0.0.0/8 to any port 22 proto tcp comment 'SSH LAN RFC1918 (rate-limited)' >/dev/null
+    ufw limit from 172.16.0.0/12 to any port 22 proto tcp comment 'SSH LAN RFC1918 (rate-limited)' >/dev/null
+    ufw limit from 192.168.0.0/16 to any port 22 proto tcp comment 'SSH LAN RFC1918 (rate-limited)' >/dev/null
+    ufw --force enable >/dev/null
+fi
 
 # 9. Aprovisionar Steam nativo y controladores gráficos 32 bits (Multiarch)
 echo "=> Aprovisionando Steam nativo, soporte de mandos y controladores gráficos 32 bits..."
