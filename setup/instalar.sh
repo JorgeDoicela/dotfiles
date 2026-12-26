@@ -32,7 +32,7 @@ echo "=== INICIANDO INSTALACIÓN DE CONFIGURACIONES DE SISTEMA ==="
 
 # 1. Configurar fuentes de apt y llaves GPG
 echo "=> Copiando llaves GPG de seguridad y repositorios..."
-mkdir -p /usr/share/keyrings /etc/apt/sources.list.d /etc/apt/preferences.d /etc/apt/apt.conf.d
+mkdir -p /usr/share/keyrings /etc/apt/keyrings /etc/apt/sources.list.d /etc/apt/preferences.d /etc/apt/apt.conf.d
 
 # Restaurar sources.list base de Debian
 safe_copy "$CURRENT_DIR/etc/sources.list" /etc/apt/sources.list
@@ -43,13 +43,15 @@ if ! dpkg --print-foreign-architectures 2>/dev/null | grep -q "i386"; then
     dpkg --add-architecture i386
 fi
 
-# Copiar llaves GPG locales del sistema (Brave y Microsoft .NET)
+# Copiar llaves GPG locales del sistema (Brave, Microsoft .NET y Antigravity App)
 safe_copy "$CURRENT_DIR/keyrings/brave-browser-archive-keyring.gpg" /usr/share/keyrings/brave-browser-archive-keyring.gpg
 safe_copy "$CURRENT_DIR/keyrings/microsoft-prod.gpg" /usr/share/keyrings/microsoft-prod.gpg
+safe_copy "$CURRENT_DIR/keyrings/antigravity-repo-key.gpg" /etc/apt/keyrings/antigravity-repo-key.gpg
 
 # Copiar archivos de repositorios exactos
 safe_copy "$CURRENT_DIR/etc/brave-browser-release.list" /etc/apt/sources.list.d/brave-browser-release.list
 safe_copy "$CURRENT_DIR/etc/microsoft-prod.list" /etc/apt/sources.list.d/microsoft-prod.list
+safe_copy "$CURRENT_DIR/etc/antigravity-app.list" /etc/apt/sources.list.d/antigravity-app.list
 
 # 2. Copiar archivos de configuración de etc
 echo "=> Copiando archivos de optimización y arranque silencioso..."
@@ -196,6 +198,7 @@ apt-get install -y --no-install-recommends \
     docker-cli \
     flatpak \
     brave-browser \
+    antigravity-app \
     pcmanfm-qt \
     lxqt-archiver \
     gvfs \
@@ -271,13 +274,13 @@ if [ ! -d "/opt/pseint" ]; then
     rm -f /tmp/pseint.tgz
 fi
 
-# 13. Enlaces globales para suites nativas en /opt (Antigravity IDE y Antigravity)
+# 13. Enlaces globales para suites standalone en /opt (Antigravity IDE y CLI agy)
 echo "=> Asegurando enlaces simbólicos en /usr/local/bin para suites en /opt..."
 if [ -d "/opt/antigravity-ide" ]; then
     ln -sfn /opt/antigravity-ide/antigravity-ide /usr/local/bin/antigravity-ide
 fi
-if [ -d "/opt/antigravity" ]; then
-    ln -sfn /opt/antigravity/antigravity /usr/local/bin/antigravity
+if [ -x "/opt/agy/agy" ]; then
+    ln -sfn /opt/agy/agy /usr/local/bin/agy
 fi
 
 echo "=== MIGRACIÓN Y RÉPLICA COMPLETADA CON ÉXITO ==="

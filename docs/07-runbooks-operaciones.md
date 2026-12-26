@@ -40,21 +40,30 @@ Desde la raíz del repositorio, ejecuta el wrapper unificado:
 *El script detectará automáticamente el hostname local, validará que exista en `hosts/` y ejecutará Home Manager (haciendo uso automático de `nix run` si el comando `home-manager` aún no está en el `PATH`).*
 
 ### Paso 5: Despliegue de Herramientas de Desarrollo y CLI Autónomas
-Tras la activación de Home Manager, aprovisiona las herramientas complementarias fuera del Nix Store:
+Tras la activación de Home Manager, `antigravity-app` ya queda instalada y actualizada automáticamente desde el repositorio APT configurado por `setup/instalar.sh`. Para los dos componentes standalone restantes:
 
-1. **Instalar Antigravity CLI (`agy`):**
+1. **Instalar Antigravity CLI (`agy`) en Nivel 1 (`/opt/agy/` sobre SSD):**
    ```bash
    curl -fsSL https://antigravity.google/cli/install.sh | bash
+   sudo mkdir -p /opt/agy
+   sudo install -m 755 ~/.local/bin/agy /opt/agy/agy
+   sudo ln -sfn /opt/agy/agy /usr/local/bin/agy
+   rm -f ~/.local/bin/agy
    ```
-   *El instalador ubica el binario en `~/.local/bin/agy`, permitiendo actualizaciones directas mediante `agy update`.*
+   *Al alojar el binario en `/opt/agy/agy` sobre la partición SSD raíz, el arranque en frío toma < 0.5 s y las actualizaciones posteriores se aplican con `sudo agy update`.*
 
-2. **Desplegar Antigravity IDE y Backend en `/opt/`:**
-   Si los paquetes descargados se encuentran en `~/Descargas`:
+2. **Desplegar o actualizar Antigravity IDE (Standalone) en `/opt/antigravity-ide/`:**
+   Si el paquete `Antigravity IDE.tar.gz` se encuentra en `~/Descargas/Antigravity`:
    ```bash
-   sudo tar -xzf ~/Descargas/"Antigravity IDE.tar.gz" -C /opt/
-   sudo tar -xzf ~/Descargas/Antigravity.tar.gz -C /opt/
+   TMP_IDE=$(mktemp -d)
+   tar -xzf ~/Descargas/Antigravity/"Antigravity IDE.tar.gz" -C "$TMP_IDE"
+   sudo rm -rf /opt/antigravity-ide
+   sudo mv "$TMP_IDE/Antigravity IDE" /opt/antigravity-ide
+   sudo chown -R root:root /opt/antigravity-ide
+   sudo ln -sfn /opt/antigravity-ide/antigravity-ide /usr/local/bin/antigravity-ide
+   rm -rf "$TMP_IDE"
    ```
-   *(Los enlaces `/usr/local/bin/antigravity-ide` y `/usr/local/bin/antigravity` ya quedan asegurados de forma idempotente por `setup/instalar.sh`).*
+   *(El enlace `/usr/local/bin/antigravity-ide` también queda asegurado de forma idempotente por `setup/instalar.sh`).*
 
 ---
 

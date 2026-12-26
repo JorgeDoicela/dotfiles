@@ -104,10 +104,10 @@ Para garantizar compatibilidad nativa con Neovim (`neotest-dotnet`), depuradores
 * Se aprovisiona la llave oficial de Microsoft (`microsoft-prod.gpg`) y el repositorio oficial [setup/etc/microsoft-prod.list](../setup/etc/microsoft-prod.list) para Debian 13 (Trixie).
 * Despliegue automatizado del SDK oficial `dotnet-sdk-10.0` y los runtimes asociados.
 
-### 13. Suites Nativas en `/opt` (Antigravity IDE y Antigravity)
-Las aplicaciones y suites propietarias basadas en Electron que exigen integración nativa directa con bibliotecas gráficas del sistema residen en `/opt/`:
-* **Antigravity IDE:** Desplegado en `/opt/antigravity-ide/` y expuesto globalmente mediante enlace en `/usr/local/bin/antigravity-ide`. Se erradica la ubicación anterior en `~/.local/share/antigravity-ide` para unificar el estándar de Nivel 1.
-* **Antigravity Desktop / Backend:** Desplegado en `/opt/antigravity/` y expuesto globalmente mediante enlace en `/usr/local/bin/antigravity`.
+### 13. Ecosistema Antigravity (APT Nivel 1 y Suites Standalone en `/opt`)
+La suite de desarrollo Antigravity se aprovisiona siguiendo la separación estándar de Nivel 1:
+* **Antigravity App (`antigravity-app`):** Aprovisionada vía repositorio APT oficial [setup/etc/antigravity-app.list](../setup/etc/antigravity-app.list) y llave GPG [setup/keyrings/antigravity-repo-key.gpg](../setup/keyrings/antigravity-repo-key.gpg). El paquete `.deb` instala el binario en `/opt/Antigravity/antigravity-app`, registra `/usr/bin/antigravity-app` mediante `update-alternatives`, provee `/usr/share/applications/antigravity-app.desktop` (manejador de `x-scheme-handler/antigravity`) y gestiona actualizaciones automáticas vía `apt`.
+* **Antigravity IDE (Standalone):** Desplegado en `/opt/antigravity-ide/` y expuesto globalmente mediante enlace en `/usr/local/bin/antigravity-ide`. Se erradica la ubicación anterior en `~/.local/share/antigravity-ide` para unificar el estándar de Nivel 1.
 * **Antigravity CLI (`agy`):** Desplegado en `/opt/agy/agy` (en la partición raíz `/` sobre SSD) y expuesto globalmente en `/usr/local/bin/agy`, unificado con el estándar Nivel 1 de `/opt/` para arranque en frío instantáneo (< 0.5 s) y actualización vía `sudo agy update`.
 
 ---
