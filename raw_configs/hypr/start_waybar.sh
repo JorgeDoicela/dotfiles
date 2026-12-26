@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Script para iniciar Waybar de forma dinámica según la orientación y hardware disponible
 
+# Garantizar locales UTF-8 de Nix (glibc) para fecha y calendario en español
+export LOCALE_ARCHIVE="${LOCALE_ARCHIVE:-@LOCALE_ARCHIVE@}"
+
 # Matar cualquier instancia previa de forma limpia (soporta binarios nativos y Nix wrappers .waybar-wrapped)
 pkill -x waybar 2>/dev/null || true
 pkill -x ".waybar-wrapped" 2>/dev/null || true

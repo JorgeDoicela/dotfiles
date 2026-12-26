@@ -26,9 +26,10 @@ El script está diseñado para ejecutarse múltiples veces de forma segura sin p
 
 ## 2. Componentes y Configuraciones Desplegadas
 
-### 1. Repositorios de Paquetes y Llaves GPG Seguras
+### 1. Repositorios de Paquetes, Política APT y Llaves GPG Seguras
 * Se configuran las llaves en `/usr/share/keyrings/` (estándar moderno de Debian, descartando `apt-key` deprecado):
-  * Llave oficial de Brave Browser: `brave-browser-archive-keyring.gpg`.
+  * Llave oficial de Brave Browser: `brave-browser-archive-keyring.gpg` junto a la fuente [setup/etc/brave-browser-release.list](../setup/etc/brave-browser-release.list).
+* Se despliega [setup/etc/apt-no-recommends.conf](../setup/etc/apt-no-recommends.conf) (`APT::Install-Recommends "false"` y `APT::Install-Suggests "false"`) para evitar paquetes transitivos innecesarios en Debian.
 * Se restaura el [sources.list](../setup/etc/sources.list) base de Debian Bookworm/Trixie.
 * Se mantiene `/etc/apt/sources.list.d/` estrictamente libre de repositorios de terceros para herramientas de desarrollo (las cuales se gestionan mediante Nix).
 
@@ -37,9 +38,10 @@ Arquitectura 100% *drop-in* (idéntica a GRUB y SDDM) con `/etc/tlp.conf` limpio
 * **Base universal ([setup/etc/tlp.d/10-base.conf](../setup/etc/tlp.d/10-base.conf)):** Política segura para cualquier laptop (100% en AC con Turbo, 60% en batería sin Turbo, `PCIE_ASPM=default`, `RUNTIME_PM_DRIVER_DENYLIST` con `ath10k_pci` y `radeon`, `WIFI_PWR=off`, umbrales de carga 75%–80%, autosuspend USB e integración `tlp-rdw`).
 * **Override automático por host (`setup/etc/tlp.d/99-<hostname>.conf`):** `instalar.sh` detecta `$(hostname)` y despliega automáticamente el perfil térmico específico si existe (por ejemplo [99-jorge-terciaria.conf](../setup/etc/tlp.d/99-jorge-terciaria.conf) para el perfil silencioso de la Dell 5570 con IDs persistentes de disco y límites de Intel UHD 620).
 
-### 3. Arranque Silencioso y Rápido (GRUB, Plymouth y FSCK)
-* **GRUB Silencioso ([99-clean-boot.cfg](../setup/etc/grub.d/99-clean-boot.cfg)):** Elimina mensajes ruidosos del kernel durante el POST (`quiet splash loglevel=3 rd.systemd.show_status=auto`).
-* **Tema Visual GRUB ([themes/apple-dark/](../setup/themes)):** Interfaz moderna y minimalista estilo macOS.
+### 3. Arranque Silencioso y Rápido (GRUB, Systemd y FSCK)
+* **GRUB Silencioso ([99-clean-boot.cfg](../setup/etc/grub.d/99-clean-boot.cfg)):** Elimina mensajes ruidosos del kernel durante el POST (`quiet loglevel=3 rd.systemd.show_status=auto plymouth.enable=0`).
+* **Tema Visual GRUB ([themes/apple-dark/](../setup/themes)):** Interfaz minimalista estilo macOS.
+* **Systemd Silencioso ([setup/etc/system.conf](../setup/etc/system.conf)):** Configura `LogLevel=err` y `ShowStatus=error` en el gestor de servicios para suprimir salida informativa de arranque en consola.
 * **Chequeo de Disco Silencioso ([fsck-silent.conf](../setup/etc/fsck-silent.conf)):** Silencia la salida innecesaria de `systemd-fsck`.
 
 ### 4. Hardening y Seguridad del Sistema Operativo
@@ -63,11 +65,12 @@ Arquitectura 100% *drop-in* (idéntica a GRUB y SDDM) con `/etc/tlp.conf` limpio
 * **Optimización de Parámetros de Kernel (`sysctl-optimization.conf`):**
   Despliega `/etc/sysctl.d/99-sysctl-optimization.conf` fijando `vm.swappiness = 10` (evita expulsiones prematuras a disco), `vm.vfs_cache_pressure = 50` (mantiene metadatos de archivos en RAM mitigando la latencia del disco mecánico `/home`) y `kernel.nmi_watchdog = 0` (ahorro de ciclos de CPU y apagado limpio), purgando cualquier archivo conflictivo legacy.
 * **Memoria de Intercambio Defensiva (Swap 8 GB en `/home/swapfile`):** Si el sistema no cuenta con partición swap activa, `instalar.sh` crea y configura de forma idempotente un archivo swap de 8 GB en `/home/swapfile` (aprovechando el espacio mayoritario de `/home`) y lo registra en `/etc/fstab`. Esto elimina los cierres abruptos por el *OOM Killer* del kernel en cargas pesadas de desarrollo o emulación.
-* **Desacoplamiento de Docker (`/home/docker`):** Se instala el paquete base nativo `docker.io` y se aprovisiona declarativamente `/etc/docker/daemon.json` fijando `"data-root": "/home/docker"` y limitación de logs JSON a 50 MB (3 archivos rotativos). Esto previene que imágenes, volúmenes y cachés de Docker saturen los ~46 GB de la partición raíz `/`.
+* **Desacoplamiento de Docker (`/home/docker`) y Socket Activation:** Se instalan los paquetes nativos `docker.io` y `docker-cli`, y se aprovisiona declarativamente [setup/etc/docker-daemon.json](../setup/etc/docker-daemon.json) en `/etc/docker/daemon.json` fijando `"data-root": "/home/docker"` y limitación de logs JSON a 50 MB (3 archivos rotativos) para no saturar los ~46 GB de la partición raíz `/`. Para evitar consumo de RAM y CPU en reposo, `instalar.sh` deshabilita `docker.service` y `containerd.service` en el arranque y habilita únicamente `docker.socket` (activación bajo demanda al ejecutar cualquier comando `docker`), además de activar `fstrim.timer` para TRIM semanal automático en SSD.
 * **Privilegios de Usuario para Contenedores:** `instalar.sh` asegura automáticamente la pertenencia de `$CURRENT_USER` al grupo de sistema `docker` para permitir la invocación sin privilegios de `sudo`.
 
 ### 7. Display Manager y Seguridad PAM (SDDM e Hyprlock)
 Para garantizar la autenticación correcta y el bloqueo de pantalla en Wayland:
+* **Arquitectura Drop-In de SDDM ([setup/etc/sddm.conf.d/](../setup/etc/sddm.conf.d/)):** Divide la configuración en `10-theme.conf`, `20-wayland.conf`, `30-general.conf` y `40-users.conf` (filtra shells no interactivas y fija `MaximumUid=29999` para ocultar cuentas `nixbld*` en el login).
 * **Módulos Qt6 de SDDM:** Se aprovisionan `qml6-module-qtquick-layouts`, `qml6-module-qtquick-controls`, `qml6-module-qtquick-effects`, `qml6-module-qtmultimedia`, `qml6-module-qtquick-virtualkeyboard` y `libqt6svg6`. Estos paquetes son requeridos por las directivas `import` del tema `sddm-astronaut-theme` para evitar que el intérprete QML falle en el arranque.
 * **Integración PAM de Hyprlock:** `hyprlock` e `hypridle` se instalan a nivel de sistema (.deb) para proveer el conffile `/etc/pam.d/hyprlock`. Esto garantiza que el desbloqueo de pantalla autentique contra los módulos PAM nativos de Debian sin desajustes de librerías.
 
@@ -79,7 +82,7 @@ Para dotar al sistema de clientes de comunicación y aplicaciones de escritorio 
 
 ### 9. Subsistema de Archivos, VFS y Desacoplamiento FUSE
 Para garantizar que el explorador de archivos y las operaciones de entrada/salida no sufran bloqueos síncronos ni congelamiento de la interfaz gráfica GTK:
-* **Habilitación de FUSE Multi-usuario (`/etc/fuse.conf`):** Activa de forma idempotente `user_allow_other` para permitir el aislamiento seguro y desacoplamiento de permisos entre demonios VFS de usuario y el kernel.
+* **Instalación explícita de `fuse3` y Habilitación de FUSE Multi-usuario (`/etc/fuse.conf`):** Se aprovisiona explícitamente `fuse3` junto a `gvfs-fuse` y, una vez instalado, se activa de forma idempotente `user_allow_other` en `/etc/fuse.conf` para permitir el aislamiento seguro y desacoplamiento de permisos entre demonios VFS de usuario y el kernel.
 
 ### 10. Purga de Repositorios de Terceros Obsoletos (HashiCorp / NodeSource)
 Para erradicar dependencias externas frágiles que degradan el tiempo de ejecución de `apt update` o provocan fallos por expiración de llaves GPG:

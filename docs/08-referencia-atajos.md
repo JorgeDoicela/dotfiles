@@ -2,7 +2,7 @@
 
 Este catálogo resume todos los atajos de teclado configurados en [raw_configs/hypr/keybindings.conf](../raw_configs/hypr/keybindings.conf).
 
-> **Nota:** La tecla `Super` (`$mainMod`) corresponde a la tecla Windows / Meta del teclado.
+> **Nota:** La tecla `Super` (`$mainMod`) corresponde tanto a la tecla Windows / Meta izquierda como a **`Ctrl` derecho** (`kb_options = ctrl:swap_rwin_rctl` en [userprefs.conf](../raw_configs/hypr/userprefs.conf)), permitiendo accionar todos los atajos `$mainMod` con ambas manos sin afectar `Ctrl` izquierdo ni `AltGr`.
 
 ---
 
@@ -13,7 +13,6 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | `Super + Return` | Terminal Alacritty |
 | `Super + A` | Antigravity IDE (`antigravity-ide`) |
 | `Super + B` | Navegador web Brave |
-| `Super + C` | Editor de código VS Code |
 | `Super + E` | Explorador de archivos terminal Yazi |
 | `Super + Shift + E` | Explorador de archivos gráfico PCManFM-Qt (`F3` doble panel, `F4` terminal Alacritty) |
 | `Super + M` | Zoom con patrón *Raise or Launch* (`zoom`) |
@@ -71,7 +70,7 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | :--- | :--- |
 | `Super + D` | **Dictado por voz offline** (VOXD + Whisper) |
 | `Super + L` | **Buscador de libros de estudio** (Rofi + Sioyek) |
-| `Alt + R` o `AltGr + R` | **Rotar pantalla de la laptop** (0° / 90° / 270°) |
+| `Alt + R` | **Rotar pantalla de la laptop** (0° / 90° / 270°) |
 | `Super + Shift + N` | Activar / Desactivar filtro de luz azul (Wlsunset) |
 | `Super + Shift + B` | Ocultar / Mostrar barra superior Waybar |
 | `Super + N` | Abrir / Cerrar centro de notificaciones (SwayNC) |
@@ -86,7 +85,6 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | :--- | :--- | :--- |
 | `Print` | Selección de área | Abre editor y anotador interactivo **Swappy** |
 | `Super + Shift + S` | Selección de área | **Copia ultrarrápida al portapapeles** (sin GUI) |
-| `Shift + Print` | Selección de área | Copia rápida al portapapeles |
 | `Ctrl + Print` | Selección de área | Guarda archivo PNG directamente en disco |
 | `Super + Print` | Ventana activa | Copia directa al portapapeles |
 | `Super + Shift + Print` | Pantalla completa | Guarda archivo PNG en disco |

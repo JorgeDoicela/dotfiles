@@ -146,3 +146,19 @@ La gestión de parches para vulnerabilidades críticas (como fallos RCE o denega
    * Nix descarga la versión mitigada (`v22.23.4`) directamente de la caché binaria oficial (`cache.nixos.org`), reemplazando el runtime en `/nix/store/` sin tocar el gestor de paquetes del sistema operativo base (Debian).
 3. **Distribución Cero-Drift a la Flota:**
    * Al hacer commit de `flake.lock` y sincronizarlo mediante Git, cualquier laptop de la flota que ejecute `git pull && ./switch` recibe exactamente el mismo binario validado criptográficamente, erradicando discrepancias entre equipos de trabajo.
+
+---
+
+## 8. Catálogo de Configuraciones Declarativas de Usuario (`raw_configs/` y `modules/shell.nix`)
+
+Además del compositor Wayland y la barra de estado, Home Manager gestiona de forma inmutable las configuraciones del entorno CLI, editor y aplicaciones de productividad:
+
+| Componente | Origen en el Repositorio | Propósito Técnico |
+| :--- | :--- | :--- |
+| **Shell, Git y DevSecOps** | [modules/shell.nix](../modules/shell.nix) | Zsh, `tmux` (prefijo `C-a`, modo `vi`), `zoxide`, `bat`, `direnv` (`nix-direnv`), `gh` (`git_protocol = "ssh"`) y `git` con firma criptográfica SSH (`gpg.format = "ssh"`), `delta`, `pull.rebase` y `rerere`. |
+| **Prompt** | [raw_configs/starship/starship.toml](../raw_configs/starship/starship.toml) | Prompt minimalista de baja latencia para Zsh. |
+| **Editor de Código** | [raw_configs/nvim/](../raw_configs/nvim/) | Neovim con `lazy.nvim` (`lockfile` redirigido a `stdpath("data")` para compatibilidad con `/nix/store/` de solo lectura) y API LSP nativa (`vim.lsp.config` / `vim.lsp.enable`). |
+| **Explorador CLI** | [raw_configs/yazi/](../raw_configs/yazi/) | Gestor de archivos en terminal Yazi (`yazi.toml`, `theme.toml`) invocado con `Super + E`. |
+| **Visor PDF de Estudio** | [raw_configs/sioyek/](../raw_configs/sioyek/) | Preferencias y atajos de Sioyek (`prefs_user.config`, `keys_user.config`). |
+| **Utilidades de Terminal** | [raw_configs/lsd/](../raw_configs/lsd/), [raw_configs/fastfetch/](../raw_configs/fastfetch/) | Listado coloreado con iconos (`lsd`) y resumen técnico de hardware (`fastfetch`). |
+| **Flags Wayland y Gestos** | [raw_configs/electron-flags.conf](../raw_configs/electron-flags.conf), [raw_configs/libinput-gestures.conf](../raw_configs/libinput-gestures.conf) | Aceleración Ozone/Wayland para apps Electron y gestos multitáctiles del touchpad. |

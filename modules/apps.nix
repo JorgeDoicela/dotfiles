@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   # Paquetes declarativos de aplicaciones de usuario
@@ -60,8 +60,8 @@
           y = if config.mySystem.fontSize < 10 then 10 else 14;
         };
         dynamic_title = true;
-        opacity = 0.82;
-        blur = true;
+        opacity = if config.mySystem.performanceProfile == "low" then 1.0 else 0.82;
+        blur = config.mySystem.performanceProfile != "low";
       };
       font = {
         normal = { family = "JetBrainsMono Nerd Font Mono"; style = "Regular"; };
@@ -129,7 +129,8 @@
   # Flags de Aceleración Gráfica, Wayland y Escala parametrizada por host
   xdg.configFile."brave-flags.conf".text =
     (builtins.readFile ../raw_configs/brave-flags.conf)
-    + (if config.mySystem.browserScale != "1" then "\n--force-device-scale-factor=${config.mySystem.browserScale}\n" else "");
+    + (if config.mySystem.browserScale != "1" then "\n--force-device-scale-factor=${config.mySystem.browserScale}\n" else "")
+    + (if config.mySystem.extraBrowserFlags != [ ] then "\n" + (lib.concatStringsSep "\n" config.mySystem.extraBrowserFlags) + "\n" else "");
   xdg.configFile."brave-browser-flags.conf".text = config.xdg.configFile."brave-flags.conf".text;
   xdg.configFile."chromium-flags.conf".text = config.xdg.configFile."brave-flags.conf".text;
   xdg.configFile."electron-flags.conf".source = ../raw_configs/electron-flags.conf;
@@ -158,9 +159,10 @@
       After = [ "graphical-session.target" ];
     };
     Service = {
-      Type = "simple";
+      Type = "notify";
       ExecCondition = "${pkgs.bash}/bin/bash -c '${pkgs.rclone}/bin/rclone listremotes 2>/dev/null | grep -q \"^gdrive:\"'";
       ExecStartPre = [
+        "-/usr/bin/fusermount3 -u -z %h/.local/share/gdrive"
         "${pkgs.coreutils}/bin/mkdir -p %h/.local/share/gdrive"
         "${pkgs.bash}/bin/bash -c 'if [ ! -L %h/Drive ] && [ -d %h/Drive ]; then ${pkgs.coreutils}/bin/rmdir %h/Drive 2>/dev/null || true; fi'"
         "${pkgs.coreutils}/bin/ln -sfn %h/.local/share/gdrive %h/Drive"

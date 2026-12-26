@@ -3,7 +3,7 @@
  */
 
 * {
-    main-bg:            rgba(15, 15, 18, 0.78);
+    main-bg:            @ROFI_MAIN_BG@;
     main-fg:            #f5f5f7FF;
     main-br:            rgba(255, 255, 255, 0.15);
     main-ex:            rgba(255, 255, 255, 0.08);

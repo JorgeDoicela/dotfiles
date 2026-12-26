@@ -9,7 +9,7 @@ Este documento especifica los perfiles técnicos de hardware para cada laptop ge
 | Parámetro (`mySystem`) | `jorge-terciaria` (Terciaria / Silenciosa) | `jorge-secundaria` (Dual Display) | Explicación Técnica |
 | :--- | :--- | :--- | :--- |
 | **Rol del Equipo** | Lectura, estudio y multimedia (máxima batería) | Estación fija / desarrollo con monitor externo | Propósito de despliegue. |
-| **`performanceProfile`** | `"low"` | `"balanced"` | Perfil visual de Hyprland (`low`: sin blur/sombras/animaciones; `balanced`: blur ligero 1 pasada). |
+| **`performanceProfile`** | `"low"` | `"balanced"` | Perfil visual de Hyprland (`low`: modo Matte Solid sin blur/sombras/animaciones ni transparencia; `balanced`: blur ligero 1 pasada). |
 | **Resolución Nativa** | 1920x1080 (1080p) | 1366x768 (768p) | Panel interno de la laptop (`eDP-1`). |
 | **`fontSize`** | `11` | `9` | Tamaño de fuente base (GTK, Qt6CT, Terminal, DConf). |
 | **`cursorSize`** | `24` | `20` | Tamaño de puntero Bibata en Wayland. |
@@ -17,6 +17,8 @@ Este documento especifica los perfiles técnicos de hardware para cada laptop ge
 | **`rofiFontSize`** | `10` | `8.5` | Tamaño tipográfico del lanzador Rofi. |
 | **`rofiWidth` x `rofiHeight`** | `600px` x `350px` | `440px` x `270px` | Ventana de Rofi adaptada a la densidad de pantalla. |
 | **`browserScale`** | `1.0` | `0.8` | Factor `--force-device-scale-factor` para Brave/Chromium. |
+| **`hyprActiveBorder`** | `rgba(ffffffb3)` | `rgba(ffffffc6)` | Color de borde de ventana activa adaptado a modo sólido (`low`) o translúcido (`balanced`). |
+| **`extraBrowserFlags` / `hyprHostEnv`** | Intel UHD 620 (`0000:00:02.0`, `8086:5917`) | Vacío (default) | Aislamiento PCI persistente en iGPU Intel para mantener la dGPU AMD en `D3cold`. |
 | **`cursorSensitivity`** | `0.35` | `0.2` (default) | Calibración de aceleración del puntero en Hyprland. |
 | **`scrollFactor`** | `0.27` | `0.75` (default) | Sensibilidad de desplazamiento en el touchpad. |
 | **`rofiLauncherPadding`** | `60px 120px 40px 120px` | `40px 80px 30px 308px` | Padding del Launchpad fullscreen (compensa 228px de pantalla rota). |
@@ -31,8 +33,9 @@ Este documento especifica los perfiles técnicos de hardware para cada laptop ge
 
 * **Ruta de Configuración:** [hosts/jorge-terciaria/](../hosts/jorge-terciaria/)
 * **Hardware:** Dell Inspiron 5570 (Intel Core i7-8550U, Intel UHD 620 con VA-API H.264/VP9/HEVC + AMD Radeon R7 M360 dedicada, SSD `sda` + HDD `sdb`).
-* **Perfil Térmico y de Autonomía:**
-  * `performanceProfile = "low"` en Hyprland (sin blur, sombras ni animaciones costosas).
+* **Perfil Térmico, Gráfico y de Autonomía:**
+  * `performanceProfile = "low"` en Hyprland en modo **Matte Solid**: sin blur, sombras ni animaciones; opacidad `1.0` real en Alacritty y todas las ventanas (omitiendo `windowrules-opacity.conf`), fondos de Waybar (`0.96`) y Rofi (`0.95`) y bordes diferenciados (`col.inactive_border = rgba(3a3a3cff)`, `hyprActiveBorder = "rgba(ffffffb3)"`).
+  * **Aislamiento PCI Persistente en iGPU Intel UHD 620 (`0000:00:02.0` / `8086:5917`):** Declarado en [default.nix](../hosts/jorge-terciaria/default.nix) mediante `AQ_DRM_DEVICES`, `LIBVA_DRIVER_NAME=iHD`, `DRI_PRIME=0`, `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/intel_icd.json`, `MESA_VK_DEVICE_SELECT=8086:5917!` y `--render-node-override=/dev/dri/by-path/pci-0000:00:02.0-render` en Brave. Impide que Chromium o el loader de Vulkan enumeren `radeon_icd.json` y despierten la dGPU AMD Radeon R7 M360 de `D3cold`.
   * Drop-in TLP específico ([setup/etc/tlp.d/99-jorge-terciaria.conf](../setup/etc/tlp.d/99-jorge-terciaria.conf) sobre [10-base.conf](../setup/etc/tlp.d/10-base.conf)): sin Turbo Boost en AC/BAT, EPP `balance_power`, `CPU_MAX_PERF` limitado a 70% (AC) / 55% (BAT), Intel UHD 620 limitada a 850 MHz (AC) / 600 MHz (BAT), `RUNTIME_PM_ON_AC=auto` excluyendo `ath10k_pci`, `PCIE_ASPM=default` y `WIFI_PWR=off` para estabilidad del Wi-Fi QCA9377, y discos declarados por ID persistente (`tlp diskid`) sin *spin-down* agresivo sobre el HDD que aloja `/home` (`APM=192` en batería).
 * **Esquema de Pantallas:** Panel interno único (`eDP-1`).
 * **Archivo de Monitores ([monitors.conf](../hosts/jorge-terciaria/monitors.conf)):**

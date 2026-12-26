@@ -42,6 +42,16 @@
       default = "1";
       description = "Factor de escala para navegadores basados en Chromium/Brave";
     };
+    extraBrowserFlags = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Flags adicionales específicos de hardware para navegadores Chromium/Brave";
+    };
+    hyprHostEnv = lib.mkOption {
+      type = lib.types.listOf lib.types.str;
+      default = [ ];
+      description = "Variables de entorno específicas de hardware (formato VAR,VALOR) cargadas al inicio de Hyprland";
+    };
     cursorSensitivity = lib.mkOption {
       type = lib.types.str;
       default = "0.2";
@@ -112,11 +122,6 @@
       default = "13px";
       description = "Tamaño tipográfico de Hyprshell";
     };
-    gsimplecalMove = lib.mkOption {
-      type = lib.types.str;
-      default = "cursor -50% 30";
-      description = "Coordenadas o modificador dinámico de posicionamiento de gsimplecal en Hyprland";
-    };
     rofiLauncherPadding = lib.mkOption {
       type = lib.types.str;
       default = "60px 120px 40px 120px";
@@ -170,8 +175,6 @@
           ];
           modules-right = [
             "mpris"
-            "cpu"
-            "memory"
             "network"
             "bluetooth"
             "custom/notification"

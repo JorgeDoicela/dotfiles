@@ -200,6 +200,12 @@ def handle_mode_dispatch():
         print_items(all_items)
 
 
+def sanitize_mode_label(label):
+    """Elimina caracteres reservados del parser -modes de Rofi (',' y ':')."""
+    clean = label.replace(",", " ·").replace(":", " -").replace("\n", " ").replace("\r", " ")
+    return " ".join(clean.split())
+
+
 def build_dynamic_modes(script_path):
     """Detecta dinámicamente las carpetas existentes y genera los modos de Rofi."""
     modes = []
@@ -228,8 +234,9 @@ def build_dynamic_modes(script_path):
                     if entry.is_dir() and not entry.name.startswith("."):
                         if has_valid_books(entry.path):
                             hex_path = entry.path.encode("utf-8").hex()
+                            safe_label = sanitize_mode_label(entry.name)
                             detected_categories.append(
-                                (entry.name, f"{script_path} --mode dir-hex {hex_path}")
+                                (safe_label, f"{script_path} --mode dir-hex {hex_path}")
                             )
         except Exception:
             pass

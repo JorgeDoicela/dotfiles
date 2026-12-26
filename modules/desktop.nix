@@ -1,5 +1,8 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
+let
+  isLowPerf = config.mySystem.performanceProfile == "low";
+in
 {
   # Paquetes declarativos del entorno de escritorio Hyprland
   # Nota: hyprlock e hypridle se delegan al Nivel 1 (Debian .deb) para integración nativa con PAM (/etc/pam.d/hyprlock)
@@ -18,7 +21,6 @@
     pamixer
     pavucontrol
     libnotify
-    gsimplecal
     networkmanagerapplet
     libinput-gestures
     hyprshell
@@ -106,14 +108,24 @@
 
   # Enlaces declarativos comunes de Hyprland
   xdg.configFile."hypr/hyprland.conf".source = ../raw_configs/hypr/hyprland.conf;
+  xdg.configFile."hypr/host-env.conf".text =
+    if config.mySystem.hyprHostEnv == [ ] then
+      "# Sin variables de entorno específicas de hardware para este host\n"
+    else
+      "# Variables de entorno específicas de hardware del host\n"
+      + (lib.concatMapStringsSep "\n" (entry: "env = ${entry}") config.mySystem.hyprHostEnv)
+      + "\n";
   xdg.configFile."hypr/hypridle.conf".source = ../raw_configs/hypr/hypridle.conf;
   xdg.configFile."hypr/hyprlock.conf".source = ../raw_configs/hypr/hyprlock.conf;
   xdg.configFile."hypr/hyprpaper.conf".source = ../raw_configs/hypr/hyprpaper.conf;
   xdg.configFile."hypr/keybindings.conf".source = ../raw_configs/hypr/keybindings.conf;
   # Perfil de rendimiento escalonado de Hyprland (low | balanced | full) generado por host
   xdg.configFile."hypr/performance.conf".text =
-    if config.mySystem.performanceProfile == "low" then ''
-      # Perfil: LOW (Hardware limitado, ej. Pentium 4 GB RAM)
+    if isLowPerf then ''
+      # Perfil: LOW (Modo Matte Solid: cero blur, sombras, animaciones ni transparencia)
+      general {
+          col.inactive_border = rgba(3a3a3cff)
+      }
       decoration {
           active_opacity = 1.0
           inactive_opacity = 1.0
@@ -164,19 +176,32 @@
         "@SCROLL_FACTOR@"
         "@HYPR_ACTIVE_BORDER@"
         "@HYPR_ROUNDING@"
-        "@GSIMPLECAL_MOVE@"
+        "@LOCALE_ARCHIVE@"
       ]
       [ config.mySystem.cursorSensitivity
         config.mySystem.scrollFactor
         config.mySystem.hyprActiveBorder
         (toString config.mySystem.hyprRounding)
-        config.mySystem.gsimplecalMove
+        "${pkgs.glibcLocalesUtf8}/lib/locale/locale-archive"
       ]
       (builtins.readFile ../raw_configs/hypr/userprefs.conf);
   xdg.configFile."hypr/windowrules.conf".source = ../raw_configs/hypr/windowrules.conf;
+  xdg.configFile."hypr/windowrules-opacity.conf" =
+    if isLowPerf then {
+      text = "# Perfil LOW (Matte Solid): opacidad 1.0 en todas las ventanas (sin alpha blending)\n";
+    } else {
+      source = ../raw_configs/hypr/windowrules-opacity.conf;
+    };
   xdg.configFile."hypr/wallpaper.png".source = ../raw_configs/hypr/wallpaper.png;
   xdg.configFile."hypr/wallpaper_real.png".source = ../raw_configs/hypr/wallpaper_real.png;
-  xdg.configFile."hypr/start_waybar.sh".source = ../raw_configs/hypr/start_waybar.sh;
+  xdg.configFile."hypr/start_waybar.sh" = {
+    executable = true;
+    text =
+      builtins.replaceStrings
+        [ "@LOCALE_ARCHIVE@" ]
+        [ "${pkgs.glibcLocalesUtf8}/lib/locale/locale-archive" ]
+        (builtins.readFile ../raw_configs/hypr/start_waybar.sh);
+  };
   xdg.configFile."hypr/toggle_sunset.sh".source = ../raw_configs/hypr/toggle_sunset.sh;
   xdg.configFile."hypr/scripts".source = ../raw_configs/hypr/scripts;
 
@@ -186,11 +211,19 @@
   xdg.configFile."waybar/style.css".text =
     builtins.replaceStrings [ "@WAYBAR_FONT_SIZE@" ] [ config.mySystem.waybarFontSize ]
       (builtins.readFile ../raw_configs/waybar/style.css);
-  xdg.configFile."waybar/theme.css".source = ../raw_configs/waybar/theme.css;
+  xdg.configFile."waybar/theme.css".text =
+    builtins.replaceStrings
+      [ "@WAYBAR_BAR_BG@" ]
+      [ (if isLowPerf then "rgba(28, 28, 30, 0.96)" else "rgba(28, 28, 30, 0.65)") ]
+      (builtins.readFile ../raw_configs/waybar/theme.css);
   xdg.configFile."waybar/config_vertical.json".source = ../raw_configs/waybar/config_vertical.json;
 
   # Enlaces declarativos de Rofi parametrizados por host mediante contrato explícito de plantilla
-  xdg.configFile."rofi/theme.rasi".source = ../raw_configs/rofi/theme.rasi;
+  xdg.configFile."rofi/theme.rasi".text =
+    builtins.replaceStrings
+      [ "@ROFI_MAIN_BG@" ]
+      [ (if isLowPerf then "rgba(15, 15, 18, 0.95)" else "rgba(15, 15, 18, 0.78)") ]
+      (builtins.readFile ../raw_configs/rofi/theme.rasi);
   xdg.configFile."rofi/launcher.rasi".text =
     builtins.replaceStrings
       [ "@ROFI_FONT_SIZE@"
@@ -229,9 +262,6 @@
       ]
       (builtins.readFile ../raw_configs/rofi/config.rasi);
 
-
-  # Enlace declarativo de gsimplecal
-  xdg.configFile."gsimplecal".source = ../raw_configs/gsimplecal;
 
   # Enlace declarativo de wlogout
   xdg.configFile."wlogout".source = ../raw_configs/wlogout;

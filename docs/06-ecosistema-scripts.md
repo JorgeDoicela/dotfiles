@@ -9,7 +9,7 @@ Este documento describe la arquitectura, dependencias y uso operativo de los scr
 El entorno implementa un **modelo híbrido de dos capas** para gestionar Google Drive de manera ágil entre múltiples laptops:
 
 ### Capa 1: Disco Virtual On-Demand (`~/Drive` vía FUSE Aislado)
-* **Servicio:** `rclone-gdrive.service` (Systemd de usuario en [modules/apps.nix](../modules/apps.nix)).
+* **Servicio:** `rclone-gdrive.service` (Systemd de usuario en [modules/apps.nix](../modules/apps.nix)) con `Type=notify` (systemd solo marca el servicio como `active` cuando el montaje FUSE está realmente listo) y desmontaje preventivo `-/usr/bin/fusermount3 -u -z %h/.local/share/gdrive` en `ExecStartPre` para limpiar puntos de montaje huérfanos tras cortes.
 * **Arquitectura de Aislamiento XDG:** Para evitar que GVFS (`gvfs-udisks2-volume-monitor`) sondee la API de Google Drive buscando archivos `autorun.inf` o `bdmv` y bloquee D-Bus durante 25 segundos al abrir exploradores o diálogos de archivo, el punto de montaje real reside en un subdirectorio XDG oculto: `%h/.local/share/gdrive`.
 * **Symlink Transparente:** Se expone de forma automática hacia `%h/Drive` (`~/Drive`) para paridad con terminales y scripts.
 * **Resiliencia VFS y Emulación de Cuota:**
@@ -26,7 +26,9 @@ El entorno implementa un **modelo híbrido de dos capas** para gestionar Google 
 * **Objetivo:** Sincronización bidireccional fiable para carpetas que requieres 100% disponibles en disco sin conexión a internet (ej. Obsidian).
 * **Mecanismos de Resiliencia:**
   * Bloqueo contra concurrencia con `flock` para evitar colisiones de base de datos entre procesos.
-  * Formato de targets modular: `ALIAS|REMOTO_DRIVE|RUTA_LOCAL`.
+  * Formato de targets modular: `ALIAS|REMOTO_DRIVE|RUTA_LOCAL` con expansión segura de rutas en Bash (sin `eval`).
+  * Recuperación automática ante microcortes de red mediante `--resilient --recover` en `rclone bisync`.
+  * Verificación en `sincro --status` tanto del punto de montaje real (`~/.local/share/gdrive`) como de la integridad del symlink `~/Drive`.
   * Filtros automáticos mediante `--filter-from sincro-filters.txt`.
 
 ### Prevención de Conflictos y Duplicados Multidispositivo (Obsidian + Linux / Windows / Android)
@@ -88,12 +90,14 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 * **Ubicación de Scripts:**
   * [raw_configs/scripts/setup-voxd.sh](../raw_configs/scripts/setup-voxd.sh) (Instalador inicial del stack)
+  * [raw_configs/scripts/voxd-daemon.py](../raw_configs/scripts/voxd-daemon.py) (Daemon residente de grabación y transcripción)
   * [raw_configs/scripts/voxd-toggle](../raw_configs/scripts/voxd-toggle) (Interruptor de grabación para atajos)
+  * [raw_configs/scripts/voxd-press.sh](../raw_configs/scripts/voxd-press.sh) y [raw_configs/scripts/voxd-release.sh](../raw_configs/scripts/voxd-release.sh) (Disparadores *push-to-talk*)
   * [raw_configs/scripts/whisper-fast-jorge](../raw_configs/scripts/whisper-fast-jorge) (Inferencia directa rápida)
 * **Arquitectura Técnica:**
   1. **Motor de Transcripción:** `voxd` ejecutando **Whisper.cpp** con el modelo cuantizado **`small-q8_0`** (~252 MB). Es 100% privado, no envía datos a servidores externos y ofrece latencia mínima en CPUs modernas.
   2. **Inyección de Texto en Wayland:** Utiliza `ydotool` para simular pulsaciones de teclado a través de un daemon de usuario:
-     * Unidad de servicio: `~/.config/systemd/user/ydotoold.service`
+     * Unidad de servicio: `~/.config/systemd/user/ydotoold.service` (enmascarando la unidad global genérica `ydotool.service` de Debian mediante `systemctl --user mask --now ydotool.service` para evitar procesos duplicados)
      * Socket seguro: `$HOME/.ydotool_socket`
   3. **Activación:** Atajo de teclado global en Hyprland: **`Super + D`**.
 
@@ -109,7 +113,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
   2. Aplica la transformación de matriz de pantalla preservando la escala nativa del monitor.
   3. Reinicia automáticamente la barra superior Waybar para adaptar su orientación y dimensiones.
   4. Envía una notificación OSD en pantalla con el nuevo estado.
-* **Atajos Rápidos en Hyprland:** **`Alt + R`** o **`AltGr + R`**.
+* **Atajo Rápido en Hyprland:** **`Alt + R`**.
 
 ---
 
@@ -181,6 +185,28 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
   2. **Resolución Dinámica de Configuración:** Detecta dinámicamente la ubicación de `config.vdf` tanto en rutas estándar XDG (`~/.local/share/Steam/config/config.vdf`) como en rutas retrocompatibles de Valve (`~/.steam/root`, `~/.steam/debian-installation`).
   3. **Inyección Global de Proton 9.0:** Configura `SteamPlay = 1`, `EnableSteamDesktopPlay = 1` y asigna `CompatToolMapping` con `proton_9` para habilitar la ejecución de todos los juegos de Windows en Linux sin requerir configuración manual por juego.
   4. **Despacho:** Ejecuta de forma transparente el binario del sistema `/usr/games/steam "$@"`.
+
+---
+
+## 11. Sincronizador Preventivo de Sioyek (`sioyek`)
+
+* **Ubicación:** [raw_configs/scripts/sioyek](../raw_configs/scripts/sioyek) enlazado a `~/.local/bin/sioyek`.
+* **Causa Raíz que Resuelve:** Sioyek no valida `mtime` sobre archivos PDF sobreescritos en la misma ruta dentro de su base SQLite `local.db`, lo que puede desencadenar `SIGSEGV` en MuPDF al restaurar coordenadas de scroll huérfanas.
+* **Funcionamiento:** Antes de lanzar el binario real, invalida en `<2 ms` las entradas obsoletas mediante Python y cede la ejecución *in-place* con `os.execv`.
+
+---
+
+## 12. Wrapper Nativo Wayland para e-Sword (`esword`)
+
+* **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix) hacia `~/.local/bin/esword`.
+* **Funcionamiento:** Aplica el patrón *Raise or Launch* en Hyprland, fija `WINEPREFIX=~/.wine-esword` (`WINEARCH=win32`) y ejecuta con `env -u DISPLAY` para forzar `winewayland.drv` nativo (evitando el bucle XWayland `recvmsg EAGAIN`).
+
+---
+
+## 13. Utilidades de Sesión y Retroiluminación de Teclado
+
+* **[lockscreen-splash.sh](../raw_configs/scripts/lockscreen-splash.sh):** Script auxiliar para generación/visualización de pantalla de bloqueo.
+* **[check-kbd-backlight-boot.sh](../raw_configs/scripts/check-kbd-backlight-boot.sh)** y **[set-kbd-backlight-half.sh](../raw_configs/scripts/set-kbd-backlight-half.sh):** Control de retroiluminación del teclado en laptops Dell (apagado en arranque y ajuste al 50%).
 
 
 

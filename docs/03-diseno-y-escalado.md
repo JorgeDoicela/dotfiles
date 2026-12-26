@@ -31,16 +31,18 @@ options.mySystem = {
   rofiWidth          = lib.mkOption { type = lib.types.str;    default = "600px"; };
   rofiHeight         = lib.mkOption { type = lib.types.str;    default = "350px"; };
   browserScale       = lib.mkOption { type = lib.types.str;    default = "1"; };
+  extraBrowserFlags  = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ ]; };
+  hyprHostEnv        = lib.mkOption { type = lib.types.listOf lib.types.str; default = [ ]; };
   cursorSensitivity  = lib.mkOption { type = lib.types.str;    default = "0.2"; };
   scrollFactor       = lib.mkOption { type = lib.types.str;    default = "0.75"; };
 };
 ```
 
 ### Perfiles de Rendimiento Escalonado (`performanceProfile`)
-Cada host declara su capacidad de hardware en `hosts/<host>/default.nix`, generando automáticamente `~/.config/hypr/performance.conf` en [modules/desktop.nix](../modules/desktop.nix):
-* **`low` (Pentium / 4 GB RAM o perfil silencioso de máxima batería — `jorge-terciaria`):** Desactiva `blur`, `shadow`, transparencias (`opacity = 1.0`) y `animations`.
-* **`balanced` (Ryzen 3 / 8 GB RAM — `jorge-secundaria`):** Mantiene animaciones fluidas y `blur` ligero (1 pasada) sin sombras costosas.
-* **`full` (Ryzen 7 / 16 GB RAM):** Activa `blur` completo (2 pasadas), sombras y animaciones.
+Cada host declara su capacidad de hardware en `hosts/<host>/default.nix`, generando automáticamente `~/.config/hypr/performance.conf` y controlando `~/.config/hypr/windowrules-opacity.conf` en [modules/desktop.nix](../modules/desktop.nix):
+* **`low` (Modo Matte Solid — `jorge-terciaria`):** Desactiva `blur`, `shadow` y `animations`; fuerza opacidad `1.0` real en Alacritty (`opacity = 1.0`, `blur = false`) y omite todas las reglas `windowrule = opacity ...` para eliminar el *alpha blending* en la iGPU; eleva los fondos de Waybar (`0.96`) y Rofi (`0.95`) y ajusta `col.inactive_border = rgba(3a3a3cff)` para mantener separación nítida entre ventanas en mosaico.
+* **`balanced` (Ryzen 3 / 8 GB RAM — `jorge-secundaria`):** Mantiene animaciones fluidas, reglas de opacidad de [windowrules-opacity.conf](../raw_configs/hypr/windowrules-opacity.conf) y `blur` ligero (1 pasada) sin sombras costosas.
+* **`full` (Ryzen 7 / 16 GB RAM):** Activa `blur` completo (2 pasadas), sombras, reglas de opacidad y animaciones.
 
 ---
 
@@ -126,13 +128,13 @@ Para erradicar la duplicación de código y garantizar consistencia absoluta ent
 * **Ubicación:** [raw_configs/waybar/modules.json](../raw_configs/waybar/modules.json) (enlazado a `~/.config/waybar/modules.json`).
 * **Propósito:** Centraliza la definición exhaustiva de todos los widgets del sistema:
   * `hyprland/workspaces` y `hyprland/window`
-  * `clock` y `clock#compact` (intervalo de 30s sin segundos para eficiencia energética)
-  * `cpu`, `memory` y `disk` (telemetría de rendimiento)
-  * `network` y `bluetooth` (gestión de conexiones con click a herramientas nativas)
+  * `clock` y `clock#compact` (intervalo de 30s sin segundos, formato localizado `{:L%a %d %b  %H:%M}` en `es_EC.UTF-8` respaldado por `LOCALE_ARCHIVE` con `pkgs.glibcLocalesUtf8`, y calendario nativo integrado en el tooltip sin depender de `gsimplecal`)
+  * `network` y `bluetooth` (gestión de conexiones con clic a `nm-connection-editor` y `blueman-manager`, eliminando los applets residentes `nm-applet` y `blueman-applet`)
   * `pulseaudio` (control de volumen PipeWire)
   * `battery` (integración nativa C++ con UPower DBus, tooltips de consumo en Watts `{power}W` y clic al Centro de Control)
   * `custom/notification` (SwayNC con soporte completo de DND e inhibición de alertas)
   * `custom/launcher` (menú Rofi) y `custom/session` (menú de energía wlogout)
+  * *(Nota: los módulos `cpu` y `memory` se omiten deliberadamente de las barras activas para reducir ruido visual y polling periódico; el monitoreo del sistema se invoca bajo demanda con `Ctrl + Shift + Esc` -> `btop`.)*
 
 Cualquier mejora en iconos, intervalos o atajos se realiza **en este único archivo** y se propaga automáticamente a todos los hosts y monitores.
 

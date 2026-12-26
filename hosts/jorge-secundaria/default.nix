@@ -36,7 +36,7 @@
 
 
     # Barras de Waybar declarativas para Dual Display:
-    # 1. Monitor externo (HDMI-A-1 / DP-1): Barra completa con ventana activa, mpris, cpu y memoria
+    # 1. Monitor externo (HDMI-A-1 / DP-1): Barra completa con ventana activa y mpris
     # 2. Pantalla interna (eDP-1): Barra minimalista limpia (solo workspaces, reloj e iconos esenciales)
     waybarConfig = [
       {
@@ -57,8 +57,6 @@
         modules-center = [ "clock" ];
         modules-right = [
           "mpris"
-          "cpu"
-          "memory"
           "network"
           "bluetooth"
           "custom/notification"

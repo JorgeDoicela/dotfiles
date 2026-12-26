@@ -151,18 +151,12 @@ fi
 # de forma dinámica y segura a la sesión activa. Queda terminantemente prohibido
 # agregar usuarios al grupo 'input' por riesgo crítico de keylogging local sin privilegios.
 
-# 7. Permisos profesionales estándar y configuración FUSE
+# 7. Permisos profesionales estándar a nivel de sistema
 echo "=> Configurando umask 022 profesional a nivel de sistema..."
 if grep -q "^UMASK" /etc/login.defs; then
     sed -i 's/^UMASK.*/UMASK\t\t022/' /etc/login.defs
 else
     sed -i 's/^USERGROUPS_ENAB yes/USERGROUPS_ENAB yes\nUMASK\t\t022/' /etc/login.defs
-fi
-
-# Habilitar user_allow_other en /etc/fuse.conf para soporte multi-hilo FUSE y aislamiento GIO/GVFS
-if [ -f /etc/fuse.conf ]; then
-    echo "=> Habilitando user_allow_other en /etc/fuse.conf..."
-    sed -i 's/^[#[:space:]]*user_allow_other[[:space:]]*$/user_allow_other/' /etc/fuse.conf
 fi
 
 # 8. Actualizar repositorios e instalar paquetes base de Debian (Kernel/Drivers/Hyprland/SDDM)
@@ -201,11 +195,33 @@ apt-get install -y --no-install-recommends \
     antigravity-app \
     pcmanfm-qt \
     lxqt-archiver \
+    fuse3 \
     gvfs \
     gvfs-backends \
     gvfs-fuse \
     ffmpeg \
     ffmpegthumbnailer || true
+
+# 8.0 Configuración FUSE (tras garantizar la instalación de fuse3 y /etc/fuse.conf)
+if [ -f /etc/fuse.conf ]; then
+    echo "=> Habilitando user_allow_other en /etc/fuse.conf..."
+    if grep -Eq '^[#[:space:]]*user_allow_other[[:space:]]*$' /etc/fuse.conf; then
+        sed -i 's/^[#[:space:]]*user_allow_other[[:space:]]*$/user_allow_other/' /etc/fuse.conf
+    elif ! grep -Eq '^user_allow_other[[:space:]]*$' /etc/fuse.conf; then
+        echo "user_allow_other" >> /etc/fuse.conf
+    fi
+fi
+
+# 8.0.1 Optimización de demonios de sistema: Docker bajo demanda (socket activation) y TRIM SSD semanal
+if systemctl list-unit-files docker.socket >/dev/null 2>&1; then
+    echo "=> Configurando Docker en modo bajo demanda (systemd socket activation)..."
+    systemctl disable --now docker.service containerd.service 2>/dev/null || true
+    systemctl enable --now docker.socket 2>/dev/null || true
+fi
+if systemctl list-unit-files fstrim.timer >/dev/null 2>&1; then
+    echo "=> Habilitando TRIM semanal automático para SSD (fstrim.timer)..."
+    systemctl enable --now fstrim.timer 2>/dev/null || true
+fi
 
 # 8.1 Optimización de GVFS (Desactivar sondeos automáticos de red para erradicar bloqueos en exploradores)
 echo "=> Optimizando servicios de montaje de GVFS (desactivando automount de red permanentemente con dpkg-divert)..."

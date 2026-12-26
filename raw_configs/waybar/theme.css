@@ -1,5 +1,5 @@
 /* Colores y estilos inspirados en macOS para Waybar */
-@define-color bar-bg rgba(28, 28, 30, 0.65);
+@define-color bar-bg @WAYBAR_BAR_BG@;
 @define-color text-main #f5f5f7;
 @define-color text-muted #8e8e93;
 @define-color hover-bg rgba(255, 255, 255, 0.08);

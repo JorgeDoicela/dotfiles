@@ -61,6 +61,8 @@ done
 export YDOTOOL_SOCKET="$HOME/.ydotool_socket"
 
 systemctl --user daemon-reload
+# Evitar duplicidad con la unidad genérica de Debian (habilitada en global scope)
+systemctl --user mask --now ydotool.service 2>/dev/null || true
 systemctl --user enable --now ydotoold.service
 
 mkdir -p ~/.config/voxd
