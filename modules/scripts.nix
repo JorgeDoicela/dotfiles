@@ -210,8 +210,8 @@ with open(path, "w", encoding="utf-8") as f:
       export WINEPREFIX="$HOME/.wine-esword"
       export WINEARCH="win32"
 
-      if [ "$#" -eq 0 ] && command -v hyprctl >/dev/null 2>&1 && hyprctl clients -j 2>/dev/null | ${pkgs.jq}/bin/jq -e '.[] | select(.class | test("e-sword"; "i"))' >/dev/null 2>&1; then
-          hyprctl dispatch focuswindow "class:^(?i).*e-sword.*$" >/dev/null 2>&1
+      if [ "$#" -eq 0 ] && command -v hyprctl >/dev/null 2>&1 && hyprctl clients -j 2>/dev/null | ${pkgs.jq}/bin/jq -e '.[] | select((.class | test("e-sword"; "i")) and (.title | test("^e-Sword -")))' >/dev/null 2>&1; then
+          hyprctl dispatch focuswindow "title:^e-Sword -" >/dev/null 2>&1
           exit 0
       fi
 
