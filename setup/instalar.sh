@@ -298,6 +298,50 @@ apt-get install -y --no-install-recommends \
     winetricks \
     cabextract || true
 
+# 9.2 Aprovisionar stack de virtualizacion nativa KVM/QEMU + virt-manager (exclusivo jorge-terciaria)
+if [ "$CURRENT_HOST" = "jorge-terciaria" ]; then
+    echo "=> Host jorge-terciaria detectado. Aprovisionando KVM/QEMU + libvirt bajo demanda (/home/vms)..."
+    apt-get install -y --no-install-recommends \
+        qemu-kvm \
+        qemu-utils \
+        libvirt-daemon-system \
+        libvirt-clients \
+        virt-manager \
+        gir1.2-spiceclientgtk-3.0 \
+        dnsmasq-base \
+        ovmf || true
+
+    usermod -aG kvm,libvirt "$CURRENT_USER" || true
+    mkdir -p /home/vms/iso
+    chown root:libvirt /home/vms /home/vms/iso
+    chmod 2775 /home/vms /home/vms/iso
+
+    systemctl enable --now libvirtd.socket 2>/dev/null || true
+    systemctl start libvirtd.service 2>/dev/null || true
+
+    if command -v virsh >/dev/null 2>&1; then
+        if virsh pool-info default >/dev/null 2>&1; then
+            CURRENT_POOL_TARGET="$(virsh pool-dumpxml default | grep -oP '(?<=<path>).*(?=</path>)' || true)"
+            if [ "$CURRENT_POOL_TARGET" != "/home/vms" ]; then
+                virsh pool-destroy default 2>/dev/null || true
+                virsh pool-undefine default 2>/dev/null || true
+                virsh pool-define-as default dir --target /home/vms || true
+            fi
+        else
+            virsh pool-define-as default dir --target /home/vms || true
+        fi
+        virsh pool-autostart default 2>/dev/null || true
+        virsh pool-start default 2>/dev/null || true
+        if virsh net-info default >/dev/null 2>&1; then
+            virsh net-autostart default 2>/dev/null || true
+        fi
+    fi
+
+    # Mantener libvirt en socket activation (0 MB RAM en reposo)
+    systemctl disable --now libvirtd.service 2>/dev/null || true
+    systemctl enable --now libvirtd.socket 2>/dev/null || true
+fi
+
 # 10. Configurar repositorio Flatpak Flathub y aplicaciones de escritorio esenciales
 echo "=> Configurando Flathub y aplicaciones Flatpak..."
 if command -v flatpak >/dev/null 2>&1; then
