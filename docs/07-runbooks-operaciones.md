@@ -141,11 +141,16 @@ sequenceDiagram
    git commit -m "feat(modulo): descripcion concisa del cambio"
    git push origin main
    ```
-4. En tus demás laptops, simplemente ejecuta desde el repositorio:
+4. En tus demás laptops, ejecuta desde el repositorio:
    ```bash
    git pull origin main
    ./switch
    ```
+   > [!IMPORTANT]
+   > Si los commits descargados modifican archivos de **Nivel 1** (`setup/instalar.sh`, `setup/etc/*`, SSH, UFW, TLP, GRUB/SDDM o repositorios APT), ejecutar también el provisionamiento idempotente antes o después de `./switch`:
+   > ```bash
+   > sudo ./setup/instalar.sh
+   > ```
    *Home Manager recargará automáticamente los servicios de usuario de systemd (como `rclone-gdrive.service`). Para verificar el estado:*
    ```bash
    systemctl --user status rclone-gdrive.service
