@@ -165,6 +165,9 @@ apt-get update
 apt-get install -y --no-install-recommends \
     curl \
     git \
+    build-essential \
+    pkg-config \
+    libssl-dev \
     openssh-server \
     ufw \
     earlyoom \

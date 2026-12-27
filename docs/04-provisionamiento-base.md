@@ -104,10 +104,11 @@ Para habilitar videojuegos nativos y de Windows (mediante la capa de compatibili
 * **Pre-configuración No Interactiva en Debconf:** Aceptación automatizada de las licencias requeridas por Valve (`steam steam/question select I AGREE`) para ejecuciones desatendidas y reproducibles.
 * **Stack Wine 10 Multiarch (`wine`, `wine64`, `wine32:i386`, `winetricks`, `cabextract`):** Aprovisionado nativamente desde Debian 13 (sin repositorios externos WineHQ) para ejecutar **e-Sword 12.2.0** en un prefix virgen `win32` (`~/.wine-esword`) utilizando el driver nativo Wayland de Wine 10 (`winewayland.drv` mediante `env -u DISPLAY`).
 
-### 12. Ecosistema de Desarrollo .NET Oficial
-Para garantizar compatibilidad nativa con Neovim (`neotest-dotnet`), depuradores C# y herramientas de compilación sin fricciones con librerías dinámicas FHS:
+### 12. Ecosistema de Desarrollo .NET Oficial y Base de Compilación Nativa (C/Rust)
+Para garantizar compatibilidad nativa con Neovim (`neotest-dotnet`), depuradores C# y compilación de crates nativos de Rust/C sin fricciones con librerías dinámicas FHS:
 * Se aprovisiona la llave oficial de Microsoft (`microsoft-prod.gpg`) y el repositorio oficial [setup/etc/microsoft-prod.list](../setup/etc/microsoft-prod.list) para Debian 13 (Trixie).
 * Despliegue automatizado del SDK oficial `dotnet-sdk-10.0` y los runtimes asociados.
+* **Base de compilación nativa (`build-essential`, `pkg-config`, `libssl-dev`):** Proveen el linker C (`gcc`/`ld`) y cabeceras OpenSSL requeridas por `cargo` y `rustup` (declarado en [modules/apps.nix](../modules/apps.nix) junto a `$HOME/.cargo/bin` en `home.sessionPath`) para compilar proyectos Rust con enlaces nativos del sistema.
 
 ### 13. Ecosistema Antigravity (APT Nivel 1 y Suites Standalone en `/opt`)
 La suite de desarrollo Antigravity se aprovisiona siguiendo la separación estándar de Nivel 1:

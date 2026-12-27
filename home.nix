@@ -14,6 +14,7 @@
   home.sessionPath = [
     "$HOME/.local/bin"
     "$HOME/.nix-profile/bin"
+    "$HOME/.cargo/bin"
   ];
 
   # Variables de entorno globales del sistema de usuario (Wayland / GTK Dark / Qt / Electron)

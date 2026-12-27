@@ -38,6 +38,9 @@
     # Gestor de entornos y paquetes Python declarativo (uv determinista de alta velocidad)
     uv
 
+    # Gestor de toolchains Rust declarativo (rustc, cargo, clippy, rustfmt, rust-analyzer vía ~/.rustup)
+    rustup
+
     # Herramientas de productividad académica y comunicación
     # Nota: Zoom se delega al paquete nativo .deb de Debian y ZapZap a Flatpak para compatibilidad completa con Mesa/DRI y aceleración GPU
     libreoffice
