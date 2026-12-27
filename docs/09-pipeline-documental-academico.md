@@ -69,7 +69,7 @@ Para automatizar la resolución asistida, se estructuró la carpeta `.agents` co
 
 ---
 
-## 4. Almacenamiento y Sincronización Declarativa (`sincro`)
+## 4. Almacenamiento y Sincronización Declarativa (`syncro`)
 
 La gestión física de carpetas académicas sigue una separación limpia:
 
@@ -79,8 +79,8 @@ La gestión física de carpetas académicas sigue una separación limpia:
 2. **Carpeta de Entrega Universitaria:** `/home/jorge/Escritorio/UBE`
    * Directorio local para almacenamiento de entregables, enunciados consolidados y material oficial de la UBE.
 3. **Respaldo Bidireccional en la Nube:**
-   * Configurado en [raw_configs/rclone/sincro-targets.conf](../raw_configs/rclone/sincro-targets.conf):
+   * Configurado en [raw_configs/rclone/syncro-targets.conf](../raw_configs/rclone/syncro-targets.conf):
      ```text
      ube|gdrive:Academico/UBE|$HOME/Escritorio/UBE
      ```
-   * Protegido en [raw_configs/rclone/sincro-filters.txt](../raw_configs/rclone/sincro-filters.txt) contra colisiones de archivos temporales ofimáticos (`~$*.docx`, `~$*.pptx`, `~$*.xlsx`) y cachés (`__pycache__`, `.venv`).
+   * Protegido en [raw_configs/rclone/syncro-filters.txt](../raw_configs/rclone/syncro-filters.txt) contra colisiones de archivos temporales ofimáticos (`~$*.docx`, `~$*.pptx`, `~$*.xlsx`) y cachés (`__pycache__`, `.venv`).

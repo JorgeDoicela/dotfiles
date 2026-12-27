@@ -17,8 +17,8 @@
     executable = true;
   };
 
-  home.file.".local/bin/sincro" = {
-    source = ../raw_configs/scripts/sincro;
+  home.file.".local/bin/syncro" = {
+    source = ../raw_configs/scripts/syncro;
     executable = true;
   };
 

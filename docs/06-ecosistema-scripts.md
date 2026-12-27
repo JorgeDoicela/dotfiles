@@ -19,24 +19,24 @@ El entorno implementa un **modelo híbrido de dos capas** para gestionar Google 
   * `--daemon-timeout 5s`, `--timeout 10s` y `--contimeout 5s` para desconexión limpia ante caídas de red o rate-limits de Google Drive, garantizando que el kernel FUSE nunca retenga procesos en estado D bloqueante al listar directorios.
 * **Aliases rápidos en Zsh:** `drive` o `gdrive` para navegar directamente a `$HOME/Drive`.
 
-### Capa 2: Gestor Modular de Sincronización Offline (`sincro`)
-* **Ubicación del Script:** [raw_configs/scripts/sincro](../raw_configs/scripts/sincro).
-* **Definición Declarativa de Carpetas:** [raw_configs/rclone/sincro-targets.conf](../raw_configs/rclone/sincro-targets.conf) (enlazado a `~/.config/rclone/sincro-targets.conf`).
-* **Filtros Antiduplicados y Exclusiones:** [raw_configs/rclone/sincro-filters.txt](../raw_configs/rclone/sincro-filters.txt) (enlazado a `~/.config/rclone/sincro-filters.txt`).
+### Capa 2: Gestor Modular de Sincronización Offline (`syncro`)
+* **Ubicación del Script:** [raw_configs/scripts/syncro](../raw_configs/scripts/syncro).
+* **Definición Declarativa de Carpetas:** [raw_configs/rclone/syncro-targets.conf](../raw_configs/rclone/syncro-targets.conf) (enlazado a `~/.config/rclone/syncro-targets.conf`).
+* **Filtros Antiduplicados y Exclusiones:** [raw_configs/rclone/syncro-filters.txt](../raw_configs/rclone/syncro-filters.txt) (enlazado a `~/.config/rclone/syncro-filters.txt`).
 * **Objetivo:** Sincronización bidireccional fiable para carpetas que requieres 100% disponibles en disco sin conexión a internet (ej. Obsidian).
 * **Mecanismos de Resiliencia:**
   * Bloqueo contra concurrencia con `flock` para evitar colisiones de base de datos entre procesos.
   * Formato de targets modular: `ALIAS|REMOTO_DRIVE|RUTA_LOCAL` con expansión segura de rutas en Bash (sin `eval`).
   * Recuperación automática ante microcortes de red mediante `--resilient --recover` en `rclone bisync`.
-  * Verificación en `sincro --status` tanto del punto de montaje real (`~/.local/share/gdrive`) como de la integridad del symlink `~/Drive`.
-  * Filtros automáticos mediante `--filter-from sincro-filters.txt`.
+  * Verificación en `syncro --status` tanto del punto de montaje real (`~/.local/share/gdrive`) como de la integridad del symlink `~/Drive`.
+  * Filtros automáticos mediante `--filter-from syncro-filters.txt`.
 
 ### Prevención de Conflictos y Duplicados Multidispositivo (Obsidian + Linux / Windows / Android)
-Cuando sincronizas una bóveda de Obsidian entre **Linux** (con `sincro`), **Windows** (con Google Drive oficial) y **Android** (con FolderSync), el origen clásico de duplicados y archivos `.conflict` **nunca son las notas Markdown**, sino el archivo de estado de interfaz `.obsidian/workspace.json`.
+Cuando sincronizas una bóveda de Obsidian entre **Linux** (con `syncro`), **Windows** (con Google Drive oficial) y **Android** (con FolderSync), el origen clásico de duplicados y archivos `.conflict` **nunca son las notas Markdown**, sino el archivo de estado de interfaz `.obsidian/workspace.json`.
 
 Cada sistema operativo tiene dimensiones de pantalla, ventanas abiertas y posiciones de cursor incompatibles. Si este archivo se sincroniza entre dispositivos al mismo tiempo, los clientes detectan modificaciones concurrentes y generan copias redundantes (`workspace.json.conflict1`, etc.).
 
-Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas estándar de la industria:
+Para erradicar la causa raíz, `syncro-filters.txt` aplica las siguientes reglas estándar de la industria:
 1. `- .obsidian/workspace*.json`: Cada máquina mantiene su propia disposición de pestañas local sin sobreescribir la de las demás.
 2. `- .obsidian/cache/**`: Excluye cachés volátiles de indexación.
 3. `- .trash/**`: Evita sincronizar archivos borrados localmente.
@@ -48,21 +48,21 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 * **Comandos Operativos:**
   ```bash
   # Sincronizar todos los targets configurados:
-  sincro
+  syncro
 
   # Sincronizar un target especifico (ej. obsidian o ube):
-  sincro obsidian
-  sincro ube
+  syncro obsidian
+  syncro ube
 
   # Listar targets configurados y rutas locales:
-  sincro --list
+  syncro --list
 
   # Consultar estado de conectividad y montaje de Drive:
-  sincro --status
+  syncro --status
 
   # Inicializar nuevo equipo o forzar resincronizacion en caso de conflicto estructural:
-  sincro obsidian --resync
-  sincro ube --resync
+  syncro obsidian --resync
+  syncro ube --resync
   ```
 
 ### Inicialización en Equipos Nuevos y Protección de Directorios Vacíos
@@ -74,12 +74,12 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
   Esto previene que una carpeta local vacía sea interpretada erróneamente como la eliminación masiva de todos los archivos existentes en Google Drive.
 * **Procedimiento Operativo Obligatorio:** En la primera sincronización de cualquier target recién configurado o en una máquina donde el directorio local aún no tiene archivos, es obligatorio ejecutar:
   ```bash
-  sincro <alias> --resync
+  syncro <alias> --resync
   ```
   Esto construye la base de datos de listados (`listings`) sin interpretar la disparidad como un borrado masivo y descarga todo el contenido remoto de forma segura.
 
 * **Cómo agregar nuevas carpetas a sincronizar:**
-  Basta con añadir una nueva línea a `raw_configs/rclone/sincro-targets.conf` (ej. target académico UBE):
+  Basta con añadir una nueva línea a `raw_configs/rclone/syncro-targets.conf` (ej. target académico UBE):
   ```text
   ube|gdrive:UBE|$HOME/UBE
   ```

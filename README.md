@@ -56,7 +56,7 @@ La biblioteca documental sigue el estándar **Docs-as-Code** con taxonomía num�
 | `03` | **[Diseño y Escalado](docs/03-diseno-y-escalado.md)** | Submódulo tipado `mySystem`, escalado Wayland 1.0 y Waybar declarativo. |
 | `04` | **[Aprovisionamiento Base](docs/04-provisionamiento-base.md)** | Setup de Debian (`setup/instalar.sh`), Swap 8 GB, Docker en `/home` y TLP. |
 | `05` | **[Gestión de GPU AMD](docs/05-gestion-gpu-amdgpu.md)** | Control DPM en sysfs (`low` vs `auto`), udev, systemd y atajos. |
-| `06` | **[Ecosistema de Scripts](docs/06-ecosistema-scripts.md)** | Google Drive FUSE (`~/Drive`), `sincro`, `ssh-ctl`, `hypr-rotate`, wrappers y `./switch`. |
+| `06` | **[Ecosistema de Scripts](docs/06-ecosistema-scripts.md)** | Google Drive FUSE (`~/Drive`), `syncro`, `ssh-ctl`, `hypr-rotate`, wrappers y `./switch`. |
 | `07` | **[Runbooks Operativos](docs/07-runbooks-operaciones.md)** | Manuales SOP para nuevas laptops, sincronización GitOps y ciclo de parches. |
 | `08` | **[Referencia de Atajos](docs/08-referencia-atajos.md)** | Catálogo completo y categorizado de keybindings de Hyprland. |
 | `09` | **[Pipeline Académico](docs/09-pipeline-documental-academico.md)** | Modelo bicanal (rubric-driven APA 7 y Typst para ingeniería) y sincronización UBE. |

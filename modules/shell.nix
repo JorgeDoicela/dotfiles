@@ -158,7 +158,6 @@
     autosuggestion.enable = true;
     syntaxHighlighting.enable = true;
     shellAliases = {
-      sincro = "sincro";
       drive = "cd ~/Drive";
       gdrive = "cd ~/Drive";
       ls = "lsd";

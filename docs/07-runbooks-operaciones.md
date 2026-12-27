@@ -158,7 +158,7 @@ sequenceDiagram
    ```
    *Si deseas sincronizar tus carpetas locales offline (ej. Obsidian):*
    ```bash
-   sincro
+   syncro
    ```
 
 ---
@@ -190,7 +190,7 @@ Este runbook detalla el procedimiento para enlazar una laptop secundaria o nuevo
 
 ### 1. Modelo de Redundancia y Aislamiento Dual
 * **Capa Activa (Sincronización en Caliente):**
-  * **Linux:** Sincronización continua y bidireccional mediante `sincro` (Rclone Bisync). Excluye estrictamente `.git/**` mediante [sincro-filters.txt](../raw_configs/rclone/sincro-filters.txt).
+  * **Linux:** Sincronización continua y bidireccional mediante `syncro` (Rclone Bisync). Excluye estrictamente `.git/**` mediante [syncro-filters.txt](../raw_configs/rclone/syncro-filters.txt).
   * **Windows:** Sincronización mediante Google Drive for Desktop operando directamente sobre la unidad virtual `G:\` sin intermediarios.
   * **Android:** Sincronización bidireccional mediante FolderSync con exclusión de `.obsidian/workspace*.json` y `.git/**`.
 * **Capa Histórica (GitHub Privado):** Respaldo versionado bajo demanda de hitos de estudio o notas consolidadas en `git@github.com:JorgeDoicela/vida_de_jorge.git`.
@@ -198,9 +198,9 @@ Este runbook detalla el procedimiento para enlazar una laptop secundaria o nuevo
 
 ---
 
-### 2. Procedimiento de Vinculación en Linux (Debian + Sincro)
+### 2. Procedimiento de Vinculación en Linux (Debian + Syncro)
 
-Ejecuta estos pasos una sola vez en cualquier laptop secundaria una vez que `sincro obsidian` haya descargado las notas de Google Drive:
+Ejecuta estos pasos una sola vez en cualquier laptop secundaria una vez que `syncro obsidian` haya descargado las notas de Google Drive:
 
 #### Paso 1: Navegar a la bóveda local
 ```bash
@@ -430,7 +430,7 @@ Git ya firma automáticamente los commits locales con `~/.ssh/id_ed25519_github`
 3. GitHub validará de forma retroactiva todos los commits firmados previamente con esa llave.
 
 ### 2. Configurar `client_id` OAuth Propio para Google Drive (`rclone`)
-Evita el retiro del `client_id` compartido de `rclone` en 2026 y elimina el *rate-limiting* global en `~/Drive` y `sincro`. Las credenciales residen únicamente en `~/.config/rclone/rclone.conf` (fuera de Git y Nix):
+Evita el retiro del `client_id` compartido de `rclone` en 2026 y elimina el *rate-limiting* global en `~/Drive` y `syncro`. Las credenciales residen únicamente en `~/.config/rclone/rclone.conf` (fuera de Git y Nix):
 1. En **Google Cloud Console**, crear un proyecto personal (ej. `rclone-drive`), habilitar **Google Drive API**, configurar la pantalla de consentimiento OAuth (modo *Testing*, agregando tu correo como usuario de prueba) y crear una credencial **OAuth client ID -> Desktop app**.
 2. Ejecutar en terminal:
    ```bash

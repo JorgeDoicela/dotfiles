@@ -104,9 +104,9 @@
 ---
 
 ## 6. Sincronización y Aplicaciones Gráficas de Sesión
-* **Protección de Directorios Vacíos en `sincro`:**
+* **Protección de Directorios Vacíos en `syncro`:**
   * `rclone bisync` aborta por diseño ante carpetas locales vacías para evitar interpretar la falta de archivos locales como un borrado masivo en Google Drive.
-  * En inicialización de nuevos targets o en laptops secundarias recién configuradas, el comando obligatorio es `sincro <alias> --resync`.
+  * En inicialización de nuevos targets o en laptops secundarias recién configuradas, el comando obligatorio es `syncro <alias> --resync`.
 * **Zoom en Debian:**
   * Paquete `.deb` nativo para aceleración hardware.
   * Wrapper en `~/.local/bin/zoom` con patrón *Raise or Launch*: si no se pasan argumentos y ya existe ventana mapeada en Hyprland, la enfoca al instante (`hyprctl dispatch focuswindow class:^zoom$`); si se invoca con enlace de reunión (`zoommtg://`) o sin ventana, despacha limpiando variables de tema Qt (`QT_STYLE_OVERRIDE`, `QT_QPA_PLATFORMTHEME`, `QT_PLUGIN_PATH`).
@@ -131,7 +131,7 @@
   * `Super + P`: Entorno de pseudocódigo PSeInt (`wxpseint`).
 * **Respaldo Git en Obsidian (`vida_de_jorge.git`):**
   * La bóveda `/home/jorge/Documentos/Vida de Jorge` (Linux) y `G:\Mi unidad\Documents\Vida de Jorge` (Windows) coexiste con Git (GitHub Privado) y Google Drive.
-  * **Linux:** `sincro-filters.txt` excluye estrictamente `- .git/**` para que Google Drive no interfiera ni corrompa objetos locales de Git.
+  * **Linux:** `syncro-filters.txt` excluye estrictamente `- .git/**` para que Google Drive no interfiera ni corrompa objetos locales de Git.
   * **Windows:** Se opera directamente sobre Google Drive Desktop (`G:\Mi unidad\Documents\Vida de Jorge`) sin requerir enlaces intermedios. Git se vincula vía HTTPS con Git Credential Manager (`https://github.com/JorgeDoicela/vida_de_jorge.git`).
   * La bóveda utiliza `.gitignore` local para excluir estrictamente `.obsidian/workspace*.json`, `.obsidian/workspace-mobile.json`, cachés, papelera `.trash/` y metadatos del SO (`desktop.ini`, `Thumbs.db`).
 

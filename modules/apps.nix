@@ -141,11 +141,11 @@
     force = true;
   };
 
-  # Definicion declarativa de targets para el gestor sincro
-  xdg.configFile."rclone/sincro-targets.conf".source = ../raw_configs/rclone/sincro-targets.conf;
+  # Definicion declarativa de targets para el gestor syncro
+  xdg.configFile."rclone/syncro-targets.conf".source = ../raw_configs/rclone/syncro-targets.conf;
 
-  # Reglas declarativas de exclusion de conflictos para sincro (Obsidian / Windows / Android)
-  xdg.configFile."rclone/sincro-filters.txt".source = ../raw_configs/rclone/sincro-filters.txt;
+  # Reglas declarativas de exclusion de conflictos para syncro (Obsidian / Windows / Android)
+  xdg.configFile."rclone/syncro-filters.txt".source = ../raw_configs/rclone/syncro-filters.txt;
 
   # Servicio de usuario Systemd para montaje FUSE de Google Drive bajo demanda (~/Drive)
   # El montaje real se realiza en ~/.local/share/gdrive (ruta XDG con subdirectorio oculto '/.')

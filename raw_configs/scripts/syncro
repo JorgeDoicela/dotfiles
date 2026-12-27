@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# SINCRO: Gestor profesional de sincronizacion bidireccional con Google Drive
+# SYNCRO: Gestor profesional de sincronizacion bidireccional con Google Drive
 # ==============================================================================
 # Soporta perfiles modulares, prevencion de concurrencia (flock) y parametros dinamicos.
-# Configuracion declarativa de targets en: ~/.config/rclone/sincro-targets.conf
+# Configuracion declarativa de targets en: ~/.config/rclone/syncro-targets.conf
 # Formato de targets: ALIAS|REMOTO|RUTA_LOCAL
 # ==============================================================================
 
 set -euo pipefail
 IFS=$'\n\t'
 
-LOCK_FILE="/run/user/${UID:-1000}/sincro.lock"
-CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rclone/sincro-targets.conf"
-FILTERS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rclone/sincro-filters.txt"
+LOCK_FILE="/run/user/${UID:-1000}/syncro.lock"
+CONFIG_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rclone/syncro-targets.conf"
+FILTERS_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/rclone/syncro-filters.txt"
 REAL_MOUNT_POINT="${XDG_DATA_HOME:-$HOME/.local/share}/gdrive"
 MOUNT_LINK="$HOME/Drive"
 
@@ -49,15 +49,15 @@ get_targets() {
 
 show_help() {
     cat <<EOF
-Uso: sincro [OPCIONES] [ALIAS] [FLAGS_RCLONE]
+Uso: syncro [OPCIONES] [ALIAS] [FLAGS_RCLONE]
 
 Opciones principales:
-  sincro                   Sincroniza todos los targets configurados.
-  sincro <alias>           Sincroniza un target especifico (ej: sincro obsidian).
-  sincro <alias> --resync  Fuerza resincronizacion en caso de conflicto estructural.
-  sincro --list            Lista todos los targets configurados y sus rutas.
-  sincro --status          Muestra el estado de conectividad y montaje de Google Drive.
-  sincro --help            Muestra esta ayuda.
+  syncro                   Sincroniza todos los targets configurados.
+  syncro <alias>           Sincroniza un target especifico (ej: syncro obsidian).
+  syncro <alias> --resync  Fuerza resincronizacion en caso de conflicto estructural.
+  syncro --list            Lista todos los targets configurados y sus rutas.
+  syncro --status          Muestra el estado de conectividad y montaje de Google Drive.
+  syncro --help            Muestra esta ayuda.
 
 Configuracion de nuevos targets:
   Crea o edita: $CONFIG_FILE
@@ -139,7 +139,7 @@ sync_target() {
         log "Sincronizacion completada con exito [$target_alias]."
     else
         warn "Fallo en la sincronizacion de [$target_alias]."
-        warn "Si existieron cambios concurrentes no resueltos, ejecuta: sincro $target_alias --resync"
+        warn "Si existieron cambios concurrentes no resueltos, ejecuta: syncro $target_alias --resync"
         return 1
     fi
 }
@@ -187,13 +187,13 @@ main() {
         if [[ "$target_arg" == "all" || "$target_arg" == "$alias" ]]; then
             found=true
             if ! sync_target "$alias" "$remote" "$local_path" "${extra_args[@]}"; then
-                ((failed++))
+                failed=$((failed + 1))
             fi
         fi
     done < <(get_targets)
 
     if [[ "$found" == false ]]; then
-        die "Target '$target_arg' no encontrado en la configuracion. Usa 'sincro --list' para ver disponibles."
+        die "Target '$target_arg' no encontrado en la configuracion. Usa 'syncro --list' para ver disponibles."
     fi
 
     if [[ "$failed" -gt 0 ]]; then

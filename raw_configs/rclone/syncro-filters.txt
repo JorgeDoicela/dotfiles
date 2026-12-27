@@ -1,5 +1,5 @@
 # ==============================================================================
-# REGLAS DE FILTRADO Y EXCLUSION PARA SINCRO (RCLONE BISYNC)
+# REGLAS DE FILTRADO Y EXCLUSION PARA SYNCRO (RCLONE BISYNC)
 # ==============================================================================
 # Previene duplicaciones y conflictos entre Linux, Windows y Android.
 # Sintaxis de Rclone filter:
