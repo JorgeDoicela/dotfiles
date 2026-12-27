@@ -472,14 +472,20 @@ update-desktop-database ~/.local/share/applications
 
 ### 4. Estándar para Otras Aplicaciones Windows en Wine (Un Prefix por Aplicación)
 No mezclar múltiples aplicaciones en el prefix genérico `~/.wine` para evitar conflictos de DLLs y registro entre programas:
-1. **Crear un prefix aislado por aplicación** (omitir `WINEARCH=win32` para aplicaciones modernas de 64 bits):
+1. **Crear un prefix aislado por aplicación** (`WINEARCH=win64` para apps modernas de 64 bits; `WINEARCH=win32` para apps legacy de 32 bits):
    ```bash
-   WINEPREFIX="$HOME/.wine-<app>" wineboot --init
-   WINEPREFIX="$HOME/.wine-<app>" wine /ruta/al/instalador.exe
+   WINEPREFIX="$HOME/.wine-<app>" WINEARCH=win64 wineboot --init
+   WINEPREFIX="$HOME/.wine-<app>" WINEARCH=win64 wine /ruta/al/instalador.exe
    ```
-2. **Priorizar Wayland nativo:** Probar primero con `env -u DISPLAY WINEPREFIX="$HOME/.wine-<app>" wine ...` (`winewayland.drv`). Si una aplicación presenta fallos gráficos bajo Wayland, omitir `env -u DISPLAY` para delegar a XWayland.
-3. **Higiene de lanzadores:** Eliminar accesos directos redundantes generados por Wine en `~/.local/share/applications/wine/` y, para aplicaciones recurrentes, declarar su wrapper (*Raise or Launch*) y lanzador `.desktop` en [modules/scripts.nix](../modules/scripts.nix).
-4. **Cargas complejas:** Para juegos utilizar Steam + Proton 9; para software Windows con dependencias extensas (DirectX, VC++, .NET), evaluar aislamiento mediante Bottles (Flatpak).
+2. **Instalar dependencias únicamente dentro del prefix afectado:** Cuando una aplicación solicite runtimes específicos (fuentes, Visual C++, DirectX 9/10/11 en apps 3D), instalarlos aislados con `winetricks` sin tocar el resto del sistema:
+   ```bash
+   WINEPREFIX="$HOME/.wine-<app>" winetricks corefonts vcrun2022
+   # Solo si una aplicación 3D fuera de Steam requiere DirectX sobre Vulkan:
+   WINEPREFIX="$HOME/.wine-<app>" winetricks dxvk
+   ```
+3. **Priorizar Wayland nativo:** Probar primero con `env -u DISPLAY WINEPREFIX="$HOME/.wine-<app>" wine ...` (`winewayland.drv`). Si una aplicación presenta fallos gráficos bajo Wayland, omitir `env -u DISPLAY` para delegar a XWayland.
+4. **Higiene de lanzadores:** Eliminar accesos directos redundantes generados por Wine en `~/.local/share/applications/wine/` y, para aplicaciones recurrentes, declarar su wrapper (*Raise or Launch*) y lanzador `.desktop` en [modules/scripts.nix](../modules/scripts.nix).
+5. **Criterio de escalado (sin parches):** Para juegos utilizar Steam + Proton; para software Windows con drivers de kernel o dependencias altamente acopladas al SO, utilizar una máquina virtual en KVM/QEMU + `virt-manager` (Runbook 11) en lugar de forzar workarounds en Wine.
 
 ---
 
@@ -563,6 +569,61 @@ sudo sshd -t
 sudo sshd -T -C user=jorge,host=192.168.1.50,addr=192.168.1.50 | grep -E "^(passwordauthentication|authenticationmethods|permitrootlogin|allowusers) "
 sudo sshd -T -C user=jorge,host=8.8.8.8,addr=8.8.8.8 | grep -E "^(passwordauthentication|authenticationmethods|permitrootlogin|allowusers) "
 sudo ufw status numbered
+```
+
+---
+
+## Runbook 11: Virtualización Nativa KVM/QEMU + `virt-manager` (Exclusivo `jorge-terciaria`)
+
+Este procedimiento documenta la operación del hipervisor nativo KVM/QEMU + `libvirt` + `virt-manager` desplegado exclusivamente en `jorge-terciaria` por [setup/instalar.sh](../setup/instalar.sh) (sección `# 9.2`).
+
+### 1. Arquitectura y Decisiones de Diseño
+
+| Componente | Configuración Aplicada | Motivo Técnico |
+| :--- | :--- | :--- |
+| **Paquetes Nivel 1** | `qemu-kvm`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `virt-manager`, `gir1.2-spiceclientgtk-3.0`, `dnsmasq-base`, `ovmf` | Virtualización por hardware Intel VT-x (`/dev/kvm`), consola SPICE y firmware UEFI (`OVMF_CODE_4M.fd`). |
+| **Activación bajo demanda** | `libvirtd.socket` y `virtlogd.socket` en `enabled`; `libvirtd.service` y `virtlogd.service` en `disabled` | 0 MB de RAM y 0 procesos residentes en reposo; los demonios solo arrancan al abrir `virt-manager` o invocar `virsh`. |
+| **Almacenamiento (HDD)** | Pool `default` en `/home/vms` e imágenes en `/home/vms/iso` (`root:libvirt`, `chmod 2775`) | Evita saturar la partición raíz `/` en SSD y permite que `libvirt-qemu` atraviese `/home/vms` sin relajar permisos del directorio personal. |
+| **Permisos de usuario** | `jorge` en grupos `kvm` y `libvirt` | Operación completa de `virt-manager` y `virsh` (`qemu:///system`) sin `sudo` tras reiniciar sesión. |
+| **Red NAT `default` vs UFW** | Red `default` (`virbr0`, `192.168.122.0/24`) con `autostart`; cadenas `LIBVIRT_INP`/`LIBVIRT_FWI`/`LIBVIRT_FWO` insertadas antes de `ufw-*` | Provee DHCP, DNS y salida a internet a las VMs sin modificar `DEFAULT_FORWARD_POLICY="DROP"` en `/etc/default/ufw` ni abrir puertos en LAN/WAN. |
+
+### 2. Flujo Operativo para Laboratorios y Grabación de Tutoriales
+
+1. **Guardar imágenes ISO** en `/home/vms/iso/` (por ejemplo Debian netinst, Ubuntu Server, Alpine, Arch o Kali).
+2. **Abrir `virt-manager`** (crea discos `.qcow2` automáticamente en `/home/vms`).
+3. **Asignación recomendada en `jorge-terciaria` (7.7 GiB RAM):**
+   * 1 VM Linux servidor/CLI (Debian/Ubuntu Server/Alpine): 1–2 vCPU, 1024–2048 MB RAM, 15–20 GB disco `qcow2`.
+   * 2 VMs simultáneas para laboratorios de red/firewall: 1 vCPU y 512–1024 MB RAM cada una.
+4. **Snapshots instantáneos** antes de modificar firewalls, servicios o configuraciones del sistema:
+   ```bash
+   # Crear punto de restauración limpio
+   virsh -c qemu:///system snapshot-create-as --domain <nombre-vm> --name "estado-limpio"
+
+   # Revertir al estado limpio tras finalizar o romper el laboratorio
+   virsh -c qemu:///system snapshot-revert --domain <nombre-vm> --snapshotname "estado-limpio"
+
+   # Listar snapshots existentes
+   virsh -c qemu:///system snapshot-list --domain <nombre-vm>
+   ```
+5. **Conexión SSH desde la terminal del host hacia la VM** (ideal para diseño dividido con terminal arriba y navegador abajo):
+   ```bash
+   virsh -c qemu:///system domifaddr <nombre-vm>
+   ssh usuario@192.168.122.<IP>
+   ```
+
+### 3. Comandos de Verificación y Auditoría
+
+```bash
+# Confirmar socket activation (0 MB en reposo)
+systemctl is-enabled libvirtd.socket virtlogd.socket libvirtd.service virtlogd.service
+
+# Verificar pool de almacenamiento en /home/vms y red NAT default
+virsh -c qemu:///system pool-dumpxml default | grep -oP '(?<=<path>).*(?=</path>)'
+virsh -c qemu:///system net-list --all
+
+# Verificar membresía de grupos y permisos de /home/vms
+id -Gn jorge
+namei -l /home/vms/iso
 ```
 
 
