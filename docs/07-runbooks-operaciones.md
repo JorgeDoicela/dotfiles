@@ -470,6 +470,17 @@ update-desktop-database ~/.local/share/applications
   WINEPREFIX="$HOME/.wine-esword" wineserver -k
   ```
 
+### 4. Estándar para Otras Aplicaciones Windows en Wine (Un Prefix por Aplicación)
+No mezclar múltiples aplicaciones en el prefix genérico `~/.wine` para evitar conflictos de DLLs y registro entre programas:
+1. **Crear un prefix aislado por aplicación** (omitir `WINEARCH=win32` para aplicaciones modernas de 64 bits):
+   ```bash
+   WINEPREFIX="$HOME/.wine-<app>" wineboot --init
+   WINEPREFIX="$HOME/.wine-<app>" wine /ruta/al/instalador.exe
+   ```
+2. **Priorizar Wayland nativo:** Probar primero con `env -u DISPLAY WINEPREFIX="$HOME/.wine-<app>" wine ...` (`winewayland.drv`). Si una aplicación presenta fallos gráficos bajo Wayland, omitir `env -u DISPLAY` para delegar a XWayland.
+3. **Higiene de lanzadores:** Eliminar accesos directos redundantes generados por Wine en `~/.local/share/applications/wine/` y, para aplicaciones recurrentes, declarar su wrapper (*Raise or Launch*) y lanzador `.desktop` en [modules/scripts.nix](../modules/scripts.nix).
+4. **Cargas complejas:** Para juegos utilizar Steam + Proton 9; para software Windows con dependencias extensas (DirectX, VC++, .NET), evaluar aislamiento mediante Bottles (Flatpak).
+
 ---
 
 ## Runbook 10: Acceso Remoto Endurecido, Control Diario (`ssh-ctl`) y Rescate por SSH en LAN
