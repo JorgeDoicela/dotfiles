@@ -337,9 +337,9 @@ if [ "$CURRENT_HOST" = "jorge-terciaria" ]; then
         fi
     fi
 
-    # Mantener libvirt en socket activation (0 MB RAM en reposo)
-    systemctl disable --now libvirtd.service 2>/dev/null || true
-    systemctl enable --now libvirtd.socket 2>/dev/null || true
+    # Mantener libvirt y virtlogd en socket activation (0 MB RAM en reposo)
+    systemctl disable --now libvirtd.service virtlogd.service 2>/dev/null || true
+    systemctl enable --now libvirtd.socket virtlogd.socket 2>/dev/null || true
 fi
 
 # 10. Configurar repositorio Flatpak Flathub y aplicaciones de escritorio esenciales
