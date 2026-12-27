@@ -22,7 +22,6 @@ in
     pavucontrol
     libnotify
     networkmanagerapplet
-    libinput-gestures
     hyprshell
   ];
 
@@ -266,8 +265,9 @@ in
   # Enlace declarativo de wlogout
   xdg.configFile."wlogout".source = ../raw_configs/wlogout;
 
-  # Enlace declarativo de libinput-gestures
-  xdg.configFile."libinput-gestures.conf".source = ../raw_configs/libinput-gestures.conf;
+  # Enmascaramiento declarativo de filter-chain.service (PipeWire sin filtros custom)
+  xdg.configFile."systemd/user/filter-chain.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
 
   # Enlace declarativo de portales XDG
   xdg.configFile."xdg-desktop-portal/portals.conf".source = ../raw_configs/xdg-desktop-portal/portals.conf;

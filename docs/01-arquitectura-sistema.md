@@ -161,4 +161,4 @@ Además del compositor Wayland y la barra de estado, Home Manager gestiona de fo
 | **Explorador CLI** | [raw_configs/yazi/](../raw_configs/yazi/) | Gestor de archivos en terminal Yazi (`yazi.toml`, `theme.toml`) invocado con `Super + E`. |
 | **Visor PDF de Estudio** | [raw_configs/sioyek/](../raw_configs/sioyek/) | Preferencias y atajos de Sioyek (`prefs_user.config`, `keys_user.config`). |
 | **Utilidades de Terminal** | [raw_configs/lsd/](../raw_configs/lsd/), [raw_configs/fastfetch/](../raw_configs/fastfetch/) | Listado coloreado con iconos (`lsd`) y resumen técnico de hardware (`fastfetch`). |
-| **Flags Wayland y Gestos** | [raw_configs/electron-flags.conf](../raw_configs/electron-flags.conf), [raw_configs/libinput-gestures.conf](../raw_configs/libinput-gestures.conf) | Aceleración Ozone/Wayland para apps Electron y gestos multitáctiles del touchpad. |
+| **Flags Wayland** | [raw_configs/electron-flags.conf](../raw_configs/electron-flags.conf) | Aceleración Ozone/Wayland para aplicaciones Electron. |

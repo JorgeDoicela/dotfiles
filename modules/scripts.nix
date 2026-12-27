@@ -43,36 +43,6 @@
     executable = true;
   };
 
-  home.file.".local/bin/setup-voxd.sh" = {
-    source = ../raw_configs/scripts/setup-voxd.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/voxd-daemon.py" = {
-    source = ../raw_configs/scripts/voxd-daemon.py;
-    executable = true;
-  };
-
-  home.file.".local/bin/voxd-press.sh" = {
-    source = ../raw_configs/scripts/voxd-press.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/voxd-release.sh" = {
-    source = ../raw_configs/scripts/voxd-release.sh;
-    executable = true;
-  };
-
-  home.file.".local/bin/voxd-toggle" = {
-    source = ../raw_configs/scripts/voxd-toggle;
-    executable = true;
-  };
-
-  home.file.".local/bin/whisper-fast-jorge" = {
-    source = ../raw_configs/scripts/whisper-fast-jorge;
-    executable = true;
-  };
-
   home.file.".local/bin/hypr-rotate" = {
     source = ../raw_configs/scripts/hypr-rotate;
     executable = true;

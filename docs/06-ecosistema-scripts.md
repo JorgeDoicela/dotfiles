@@ -86,24 +86,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 2. Dictado por Voz Offline (VOXD + Whisper + Ydotool)
-
-* **Ubicación de Scripts:**
-  * [raw_configs/scripts/setup-voxd.sh](../raw_configs/scripts/setup-voxd.sh) (Instalador inicial del stack)
-  * [raw_configs/scripts/voxd-daemon.py](../raw_configs/scripts/voxd-daemon.py) (Daemon residente de grabación y transcripción)
-  * [raw_configs/scripts/voxd-toggle](../raw_configs/scripts/voxd-toggle) (Interruptor de grabación para atajos)
-  * [raw_configs/scripts/voxd-press.sh](../raw_configs/scripts/voxd-press.sh) y [raw_configs/scripts/voxd-release.sh](../raw_configs/scripts/voxd-release.sh) (Disparadores *push-to-talk*)
-  * [raw_configs/scripts/whisper-fast-jorge](../raw_configs/scripts/whisper-fast-jorge) (Inferencia directa rápida)
-* **Arquitectura Técnica:**
-  1. **Motor de Transcripción:** `voxd` ejecutando **Whisper.cpp** con el modelo cuantizado **`small-q8_0`** (~252 MB). Es 100% privado, no envía datos a servidores externos y ofrece latencia mínima en CPUs modernas.
-  2. **Inyección de Texto en Wayland:** Utiliza `ydotool` para simular pulsaciones de teclado a través de un daemon de usuario:
-     * Unidad de servicio: `~/.config/systemd/user/ydotoold.service` (enmascarando la unidad global genérica `ydotool.service` de Debian mediante `systemctl --user mask --now ydotool.service` para evitar procesos duplicados)
-     * Socket seguro: `$HOME/.ydotool_socket`
-  3. **Activación:** Atajo de teclado global en Hyprland: **`Super + D`**.
-
----
-
-## 3. Rotación Dinámica de Pantalla (`hypr-rotate`)
+## 2. Rotación Dinámica de Pantalla (`hypr-rotate`)
 
 * **Ubicación:** [raw_configs/scripts/hypr-rotate](../raw_configs/scripts/hypr-rotate)
 * **Objetivo:** Rotar la orientación de la pantalla de la laptop sobre la marcha (ideal para lectura de documentos largos o visualización vertical de código).
@@ -117,7 +100,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 4. Selector Rápido de Libros de Estudio (`selector-libros.sh`)
+## 3. Selector Rápido de Libros de Estudio (`selector-libros.sh`)
 
 * **Ubicación:** [raw_configs/scripts/selector-libros.sh](../raw_configs/scripts/selector-libros.sh)
 * **Objetivo:** Abrir al instante libros, guías técnicas y documentos de estudio en el visor especializado **Sioyek**.
@@ -126,7 +109,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 5. Control de Ventanas en Mosaico (`hypr-window-mosaic.sh`)
+## 4. Control de Ventanas en Mosaico (`hypr-window-mosaic.sh`)
 
 * **Ubicación:** [raw_configs/scripts/hypr-window-mosaic.sh](../raw_configs/scripts/hypr-window-mosaic.sh)
 * **Objetivo:** Reposicionar la ventana activa en cuadrantes y mitades exactas sin depender del mouse:
@@ -140,14 +123,14 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 6. Wrapper Universal para Brave Browser (`brave-browser`)
+## 5. Wrapper Universal para Brave Browser (`brave-browser`)
 
 * **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix)
 * **Propósito:** Lee automáticamente todas las opciones y flags declarados en `~/.config/brave-flags.conf` (incluyendo aceleración VA-API por GPU y el factor de escala por host `--force-device-scale-factor`) y los pasa de forma transparente al binario del navegador `/usr/bin/brave-browser-stable`.
 
 ---
 
-## 7. Wrapper y Patrón Raise or Launch para Zoom (`zoom`)
+## 6. Wrapper y Patrón Raise or Launch para Zoom (`zoom`)
 
 * **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix) hacia `~/.local/bin/zoom`.
 * **Mecanismos de Ingeniería:**
@@ -157,7 +140,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 8. Wrapper Declarativo para ZapZap / WhatsApp (`zapzap`)
+## 7. Wrapper Declarativo para ZapZap / WhatsApp (`zapzap`)
 
 * **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix) hacia `~/.local/bin/zapzap`.
 * **Propósito:** Encapsula la ejecución del contenedor Flatpak implementando control estricto de instancia única (*Raise or Launch*):
@@ -167,7 +150,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 9. Wrapper Operativo de Despliegue (`switch`)
+## 8. Wrapper Operativo de Despliegue (`switch`)
 
 * **Ubicación:** [switch](../switch) en la raíz del repositorio.
 * **Propósito:** Automatiza la aplicación de perfiles de Home Manager resolviendo dinámicamente el hostname de la máquina y blindando la ejecución:
@@ -177,7 +160,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 10. Wrapper Declarativo para Steam y Proton (`steam`)
+## 9. Wrapper Declarativo para Steam y Proton (`steam`)
 
 * **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix) hacia `~/.local/bin/steam`.
 * **Propósito:** Automatiza la configuración del cliente Steam nativo de Debian en Wayland:
@@ -188,7 +171,7 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 11. Sincronizador Preventivo de Sioyek (`sioyek`)
+## 10. Sincronizador Preventivo de Sioyek (`sioyek`)
 
 * **Ubicación:** [raw_configs/scripts/sioyek](../raw_configs/scripts/sioyek) enlazado a `~/.local/bin/sioyek`.
 * **Causa Raíz que Resuelve:** Sioyek no valida `mtime` sobre archivos PDF sobreescritos en la misma ruta dentro de su base SQLite `local.db`, lo que puede desencadenar `SIGSEGV` en MuPDF al restaurar coordenadas de scroll huérfanas.
@@ -196,21 +179,21 @@ Para erradicar la causa raíz, `sincro-filters.txt` aplica las siguientes reglas
 
 ---
 
-## 12. Wrapper Nativo Wayland para e-Sword (`esword`)
+## 11. Wrapper Nativo Wayland para e-Sword (`esword`)
 
 * **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix) hacia `~/.local/bin/esword`.
 * **Funcionamiento:** Aplica el patrón *Raise or Launch* en Hyprland, fija `WINEPREFIX=~/.wine-esword` (`WINEARCH=win32`) y ejecuta con `env -u DISPLAY` para forzar `winewayland.drv` nativo (evitando el bucle XWayland `recvmsg EAGAIN`).
 
 ---
 
-## 13. Utilidades de Sesión y Retroiluminación de Teclado
+## 12. Utilidades de Sesión y Retroiluminación de Teclado
 
 * **[lockscreen-splash.sh](../raw_configs/scripts/lockscreen-splash.sh):** Script auxiliar para generación/visualización de pantalla de bloqueo.
 * **[check-kbd-backlight-boot.sh](../raw_configs/scripts/check-kbd-backlight-boot.sh)** y **[set-kbd-backlight-half.sh](../raw_configs/scripts/set-kbd-backlight-half.sh):** Control de retroiluminación del teclado en laptops Dell (apagado en arranque y ajuste al 50%).
 
 ---
 
-## 14. Control Rápido de Acceso SSH (`ssh-ctl`)
+## 13. Control Rápido de Acceso SSH (`ssh-ctl`)
 
 * **Ubicación:** [raw_configs/scripts/ssh-ctl](../raw_configs/scripts/ssh-ctl) enlazado a `~/.local/bin/ssh-ctl`.
 * **Propósito:** Administrar el servidor SSH local en un comando sin perder la capacidad de rescate ante fallos gráficos o de pantalla:

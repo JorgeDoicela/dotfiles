@@ -68,7 +68,6 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 
 | Atajo | Acción / Herramienta |
 | :--- | :--- |
-| `Super + D` | **Dictado por voz offline** (VOXD + Whisper) |
 | `Super + L` | **Buscador de libros de estudio** (Rofi + Sioyek) |
 | `Alt + R` | **Rotar pantalla de la laptop** (0° / 90° / 270°) |
 | `Super + Shift + N` | Activar / Desactivar filtro de luz azul (Wlsunset) |

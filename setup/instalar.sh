@@ -225,6 +225,20 @@ if systemctl list-unit-files fstrim.timer >/dev/null 2>&1; then
     systemctl enable --now fstrim.timer 2>/dev/null || true
 fi
 
+# 8.0.2 Higiene de servicios y timers innecesarios (CUPS bajo demanda + mask XFS/RAID)
+if systemctl list-unit-files cups.socket >/dev/null 2>&1; then
+    echo "=> Configurando CUPS bajo demanda (cups.socket) y deshabilitando cups-browsed..."
+    systemctl disable --now cups.service cups-browsed.service 2>/dev/null || true
+    systemctl enable --now cups.socket 2>/dev/null || true
+fi
+echo "=> Enmascarando timers de XFS y RAID mdadm sin uso..."
+for unused_timer in xfs_scrub_all.timer mdcheck_start.timer mdcheck_continue.timer mdmonitor-oneshot.timer; do
+    if systemctl list-unit-files "$unused_timer" >/dev/null 2>&1; then
+        systemctl disable --now "$unused_timer" 2>/dev/null || true
+        systemctl mask "$unused_timer" 2>/dev/null || true
+    fi
+done
+
 # 8.1 Optimización de GVFS (Desactivar sondeos automáticos de red para erradicar bloqueos en exploradores)
 echo "=> Optimizando servicios de montaje de GVFS (desactivando automount de red permanentemente con dpkg-divert)..."
 for mount_file in /usr/share/gvfs/mounts/network.mount /usr/share/gvfs/mounts/wsdd.mount; do
