@@ -36,8 +36,8 @@ mainbox {
 
 mode-switcher {
     enabled:                     true;
-    spacing:                     8px;
-    margin:                      0px calc( 50% - 450px );
+    spacing:                     10px;
+    margin:                      0px calc( 50% - 340px );
     background-color:            transparent;
     text-color:                  @main-fg;
 }
@@ -62,7 +62,7 @@ button selected {
 inputbar {
     enabled:                     true;
     spacing:                     12px;
-    margin:                      0px calc( 50% - 320px );
+    margin:                      0px calc( 50% - 360px );
     padding:                     12px 24px;
     border:                      1px;
     border-color:                @main-br;
@@ -85,7 +85,7 @@ entry {
     background-color:            transparent;
     text-color:                  inherit;
     cursor:                      "text";
-    placeholder:                 "Buscar por título, categoría o recientes...";
+    placeholder:                 "Buscar título, autor o categoría...";
     placeholder-color:           rgba(245, 245, 247, 0.4);
     font:                        "JetBrainsMono Nerd Font @ROFI_FONT_SIZE@";
 }

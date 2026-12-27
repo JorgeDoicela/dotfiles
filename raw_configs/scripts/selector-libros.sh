@@ -53,18 +53,6 @@ def open_target_book(book_path):
     sys.exit(0)
 
 
-def has_valid_books(target_dir):
-    """Verifica si un directorio contiene al menos un libro válido."""
-    if not os.path.isdir(target_dir):
-        return False
-    for root, dirs, files in os.walk(target_dir, followlinks=True):
-        dirs[:] = [d for d in dirs if not d.startswith(".")]
-        for f in files:
-            if not f.startswith(".") and f.lower().endswith(valid_extensions):
-                return True
-    return False
-
-
 def get_recent_books():
     """Obtiene los últimos libros leídos desde el historial SQLite de Sioyek."""
     recent = []
@@ -126,58 +114,88 @@ def scan_directory(target_dir, is_recursive=True):
     return results
 
 
-def print_items(items):
+def print_items(items, prompt=None):
     """Imprime los elementos con metadatos de Rofi manejando broken pipes."""
     try:
-        for display, path in items:
+        if prompt:
+            clean_prompt = prompt.replace("\x00", "").replace("\x1f", "").replace("\n", " ")
+            print(f"\0prompt\x1f{clean_prompt}")
+        for display, info in items:
             clean_display = display.replace("\x00", "").replace("\x1f", "")
-            print(f"{clean_display}\0info\x1f{path}")
+            print(f"{clean_display}\0info\x1f{info}")
         sys.stdout.flush()
     except BrokenPipeError:
         sys.exit(0)
 
 
+def list_categories():
+    """Lista todas las subcarpetas con libros y su conteo para navegacion drill-down."""
+    categories = []
+    library_labels = [
+        (dir_libros, "Libros"),
+        (dir_cristianos, "Cristianos"),
+    ]
+    for sdir, lib_tag in library_labels:
+        if not os.path.isdir(sdir):
+            continue
+        sub_entries = []
+        try:
+            with os.scandir(sdir) as it:
+                for entry in it:
+                    if entry.is_dir() and not entry.name.startswith("."):
+                        books = scan_directory(entry.path, is_recursive=True)
+                        if books:
+                            sub_entries.append((entry.name, entry.path, len(books)))
+        except Exception:
+            pass
+        sub_entries.sort(key=lambda x: x[0].lower())
+        for name, path, count in sub_entries:
+            categories.append((f"[{lib_tag}] {name} ({count})", f"cat:{path}"))
+    return categories
+
+
 def handle_mode_dispatch():
-    """Maneja las peticiones de datos de cada modo o la selección de un libro."""
+    """Maneja las peticiones de datos de cada modo o la selección de un libro/categoría."""
     rofi_info = os.environ.get("ROFI_INFO", "").strip()
-    if rofi_info:
-        open_target_book(rofi_info)
+    if rofi_info.startswith("book:"):
+        open_target_book(rofi_info[5:])
+    elif rofi_info.startswith("cat:"):
+        target_dir = rofi_info[4:]
+        if os.path.isdir(target_dir):
+            books = scan_directory(target_dir, is_recursive=True)
+            books.sort(key=lambda x: x[0].lower())
+            items = [("← Volver a Categorías", "back:categories")]
+            items.extend((display, f"book:{path}") for display, path in books)
+            folder_name = os.path.basename(target_dir)
+            if len(folder_name) > 28:
+                folder_name = folder_name[:27] + "…"
+            print_items(items, prompt=folder_name)
+            return
+    elif rofi_info == "back:categories":
+        print_items(list_categories(), prompt="Categorías")
+        return
 
     mode = sys.argv[2] if len(sys.argv) >= 3 else "all"
 
-    # Detección defensiva de selección cuando no llega ROFI_INFO
-    if mode in ("dir-hex", "root-hex"):
-        if len(sys.argv) >= 5 and sys.argv[4]:
-            open_target_book(sys.argv[4])
-    else:
-        if len(sys.argv) >= 4 and sys.argv[3]:
-            open_target_book(sys.argv[3])
-
     if mode == "recent":
-        print_items(get_recent_books())
-    elif mode == "dir-hex":
-        try:
-            target_dir = bytes.fromhex(sys.argv[3]).decode("utf-8") if len(sys.argv) >= 4 else ""
-            books = scan_directory(target_dir, is_recursive=True)
-            books.sort(key=lambda x: x[0].lower())
-            print_items(books)
-        except Exception:
-            sys.exit(0)
-    elif mode == "root-hex":
-        try:
-            target_dir = bytes.fromhex(sys.argv[3]).decode("utf-8") if len(sys.argv) >= 4 else ""
-            books = scan_directory(target_dir, is_recursive=False)
-            books.sort(key=lambda x: x[0].lower())
-            print_items(books)
-        except Exception:
-            sys.exit(0)
+        print_items([(d, f"book:{p}") for d, p in get_recent_books()])
+    elif mode == "lib-libros":
+        books = scan_directory(dir_libros, is_recursive=True)
+        books.sort(key=lambda x: x[0].lower())
+        print_items([(d, f"book:{p}") for d, p in books])
+    elif mode == "lib-cristianos":
+        books = scan_directory(dir_cristianos, is_recursive=True)
+        books.sort(key=lambda x: x[0].lower())
+        print_items([(d, f"book:{p}") for d, p in books])
+    elif mode == "categories":
+        print_items(list_categories(), prompt="Categorías")
     else:  # "all"
         all_items = []
         seen = set()
 
         # Recientes primero
         for display, path in get_recent_books():
-            all_items.append((display, path))
+            all_items.append((display, f"book:{path}"))
             seen.add(path)
 
         # Toda la biblioteca
@@ -192,7 +210,7 @@ def handle_mode_dispatch():
                     parent = os.path.dirname(rel)
                     tag = f" [{base_name} » {parent}]" if parent and parent != "." else f" [{base_name}]"
                     title = os.path.splitext(os.path.basename(path))[0].replace("\n", " ")
-                    books_list.append((f"{title}{tag}", path))
+                    books_list.append((f"{title}{tag}", f"book:{path}"))
                     seen.add(path)
 
         books_list.sort(key=lambda x: x[0].lower())
@@ -200,58 +218,15 @@ def handle_mode_dispatch():
         print_items(all_items)
 
 
-def sanitize_mode_label(label):
-    """Elimina caracteres reservados del parser -modes de Rofi (',' y ':')."""
-    clean = label.replace(",", " ·").replace(":", " -").replace("\n", " ").replace("\r", " ")
-    return " ".join(clean.split())
-
-
 def build_dynamic_modes(script_path):
-    """Detecta dinámicamente las carpetas existentes y genera los modos de Rofi."""
-    modes = []
-    modes.append(f"Todos:{script_path} --mode all")
-    modes.append(f"Recientes:{script_path} --mode recent")
-
-    detected_categories = []
-
-    for sdir in search_dirs:
-        if not os.path.isdir(sdir):
-            continue
-
-        base_name = os.path.basename(sdir)
-
-        # 1. Comprobar si hay libros sueltos en la raíz directa
-        root_books = scan_directory(sdir, is_recursive=False)
-        if root_books:
-            label = "Libros" if base_name == "Libros" else "Cristianos"
-            hex_path = sdir.encode("utf-8").hex()
-            detected_categories.append((label, f"{script_path} --mode root-hex {hex_path}"))
-
-        # 2. Descubrir subcarpetas con libros
-        try:
-            with os.scandir(sdir) as it:
-                for entry in it:
-                    if entry.is_dir() and not entry.name.startswith("."):
-                        if has_valid_books(entry.path):
-                            hex_path = entry.path.encode("utf-8").hex()
-                            safe_label = sanitize_mode_label(entry.name)
-                            detected_categories.append(
-                                (safe_label, f"{script_path} --mode dir-hex {hex_path}")
-                            )
-        except Exception:
-            pass
-
-    # Ordenar las categorías detectadas
-    detected_categories.sort(key=lambda x: x[0].lower())
-
-    # Evitar nombres duplicados en pestañas si existieran en ambas bibliotecas
-    seen_labels = {}
-    for label, cmd in detected_categories:
-        count = seen_labels.get(label, 0)
-        seen_labels[label] = count + 1
-        final_label = label if count == 0 else f"{label} ({count + 1})"
-        modes.append(f"{final_label}:{cmd}")
-
+    """Genera 5 pestañas fijas y legibles con navegación drill-down para todas las subcategorías."""
+    modes = [
+        f"Todos:{script_path} --mode all",
+        f"Recientes:{script_path} --mode recent",
+        f"Libros:{script_path} --mode lib-libros",
+        f"Cristianos:{script_path} --mode lib-cristianos",
+        f"Categorías:{script_path} --mode categories",
+    ]
     return ",".join(modes)
 
 

@@ -104,7 +104,7 @@ Para erradicar la causa raíz, `syncro-filters.txt` aplica las siguientes reglas
 
 * **Ubicación:** [raw_configs/scripts/selector-libros.sh](../raw_configs/scripts/selector-libros.sh)
 * **Objetivo:** Abrir al instante libros, guías técnicas y documentos de estudio en el visor especializado **Sioyek**.
-* **Integración:** Lanza un menú interactivo con Rofi indexando las carpetas de libros y documentos locales.
+* **Integración:** Lanza un menú fullscreen en Rofi ([books.rasi](../raw_configs/rofi/books.rasi)) con 5 pestañas fijas (`Todos`, `Recientes`, `Libros`, `Cristianos`, `Categorías`) para evitar desbordamiento horizontal. La pestaña `Categorías` lista todas las subcarpetas numeradas con conteo de libros y soporta navegación *drill-down* en la misma ventana (`Enter` entra a la categoría, `← Volver a Categorías` regresa).
 * **Atajo en Hyprland:** **`Super + L`**.
 
 ---
