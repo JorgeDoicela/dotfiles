@@ -269,6 +269,23 @@ in
   xdg.configFile."systemd/user/filter-chain.service".source =
     config.lib.file.mkOutOfStoreSymlink "/dev/null";
 
+  # Servicio declarativo para fijar la retroiluminacion del teclado Dell al 50% al iniciar sesion grafica
+  systemd.user.services.kbd-backlight = {
+    Unit = {
+      Description = "Set keyboard backlight to 50% at login";
+      ConditionPathExists = "/sys/class/leds/dell::kbd_backlight";
+      After = [ "graphical-session.target" ];
+    };
+    Service = {
+      Type = "oneshot";
+      ExecStart = "${config.home.homeDirectory}/.local/bin/set-kbd-backlight-half.sh";
+      RemainAfterExit = true;
+    };
+    Install = {
+      WantedBy = [ "graphical-session.target" ];
+    };
+  };
+
   # Enlace declarativo de portales XDG
   xdg.configFile."xdg-desktop-portal/portals.conf".source = ../raw_configs/xdg-desktop-portal/portals.conf;
 
