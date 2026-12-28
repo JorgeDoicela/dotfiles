@@ -236,6 +236,13 @@
       }) hiddenOfficeEntries);
     in
     officeOverrides // {
+      "applications/winetricks.desktop".text = ''
+        [Desktop Entry]
+        Type=Application
+        Name=Winetricks
+        NoDisplay=true
+      '';
+
       "applications/Zoom.desktop".text = ''
         [Desktop Entry]
         Name=Zoom Workplace
