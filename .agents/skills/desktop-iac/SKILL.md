@@ -37,7 +37,7 @@ Al realizar cambios en `modules/`:
 
 3. **Probar el Despliegue Local:**
    ```bash
-   home-manager switch --flake .
+   ./switch
    ```
 
 ---
@@ -47,12 +47,12 @@ Al realizar cambios en `modules/`:
 Para agregar o modificar un host:
 
 1. **Crear directorio en `hosts/<nombre-host>/`:**
-   * `default.nix`: Define los parámetros tipográficos y de escala en `mySystem`, y los enlaces específicos de monitores.
-   * `monitors.conf`: Configuración exacta de resolución, tasa de refresco, offsets y `addreserved` si aplica.
-   * `config.json`: Perfil de Waybar adaptado a las pantallas del equipo.
+   * `default.nix`: Define los parámetros tipográficos, de rendimiento y de escala en `mySystem` (incluyendo `waybarConfig` si requiere múltiples barras), y los enlaces específicos de monitores.
+   * `monitors.conf`: Configuración exacta de resolución, tasa de refresco, offsets y `addreserved` si aplica (opcional: `modules/desktop.nix` provee un fallback nativo a escala `1.0`).
+   * `system.conf`: Manifiesto declarativo de módulos opcionales Nivel 1 (`ENABLE_STEAM`, `ENABLE_WINE`, `ENABLE_KVM`, `ENABLE_DOCKER`, `ENABLE_DOTNET`, `ENABLE_PSEINT`, `ENABLE_ANTIGRAVITY`; si se omite, todos inician en `0` para equipos de pocos recursos).
 
-2. **Declarar en `flake.nix`:**
-   Registrar la salida en `homeConfigurations` importando `home.nix` y el directorio del host.
+2. **Auto-descubrimiento en `flake.nix`:**
+   `flake.nix` descubre dinámicamente cualquier subdirectorio en `hosts/` con `default.nix` (`builtins.readDir ./hosts`), sin editar el Flake manualmente. Solo añade los archivos al índice de Git (`git add hosts/<nombre-host>`).
 
-3. **Verificar Consistencia Multi-Host:**
-   Asegurar que los cambios no rompan la evaluación de los otros hosts existentes (`jorge-terciaria` y `jorge-secundaria`).
+3. **Verificar Consistencia Multi-Host y Plan Nivel 1:**
+   Ejecutar `nix flake check .` y `bash ./setup/instalar.sh --host <nombre-host> --dry-run` para validar la evaluación de todos los hosts y el plan de módulos antes de aplicar.
