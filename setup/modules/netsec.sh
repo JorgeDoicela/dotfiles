@@ -5,7 +5,7 @@ install_module_netsec() {
     echo "=> [Módulo: netsec] Aprovisionando wireshark, tshark y adb..."
     echo "wireshark-common wireshark-common/install-setuid boolean true" | debconf-set-selections 2>/dev/null || true
 
-    apt-get install -y --no-install-recommends \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         wireshark \
         tshark \
         adb || true

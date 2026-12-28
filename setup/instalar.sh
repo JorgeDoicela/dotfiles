@@ -229,9 +229,13 @@ mkdir -p /etc/sysctl.d /etc/ssh/sshd_config.d /etc/default/grub.d \
 rm -f /etc/sysctl.d/99-sysctl.conf
 safe_copy "$CURRENT_DIR/etc/sysctl-optimization.conf" /etc/sysctl.d/99-sysctl-optimization.conf
 safe_copy "$CURRENT_DIR/etc/default/earlyoom" /etc/default/earlyoom
-safe_copy "$CURRENT_DIR/etc/ssh-hardening.conf" /etc/ssh/sshd_config.d/99-hardening.conf
 if [ "$CURRENT_USER" != "jorge" ] && [ "$CURRENT_USER" != "root" ]; then
-    sed -i "s/^AllowUsers .*/AllowUsers ${CURRENT_USER}/" /etc/ssh/sshd_config.d/99-hardening.conf
+    SSH_HARDENING_TMP="$(mktemp)"
+    sed "s/^AllowUsers .*/AllowUsers ${CURRENT_USER}/" "$CURRENT_DIR/etc/ssh-hardening.conf" > "$SSH_HARDENING_TMP"
+    safe_copy "$SSH_HARDENING_TMP" /etc/ssh/sshd_config.d/99-hardening.conf
+    rm -f "$SSH_HARDENING_TMP"
+else
+    safe_copy "$CURRENT_DIR/etc/ssh-hardening.conf" /etc/ssh/sshd_config.d/99-hardening.conf
 fi
 safe_copy "$CURRENT_DIR/etc/fsck-silent.conf" /etc/systemd/system/systemd-fsck@.service.d/silent.conf
 safe_copy "$CURRENT_DIR/etc/fsck-silent.conf" /etc/systemd/system/systemd-fsck-root.service.d/silent.conf
