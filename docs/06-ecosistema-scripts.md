@@ -189,7 +189,7 @@ Para erradicar la causa raíz, `syncro-filters.txt` aplica las siguientes reglas
 ## 12. Utilidades de Sesión y Retroiluminación de Teclado
 
 * **[lockscreen-splash.sh](../raw_configs/scripts/lockscreen-splash.sh):** Script auxiliar para generación/visualización de pantalla de bloqueo.
-* **[check-kbd-backlight-boot.sh](../raw_configs/scripts/check-kbd-backlight-boot.sh)** y **[set-kbd-backlight-half.sh](../raw_configs/scripts/set-kbd-backlight-half.sh):** Control de retroiluminación del teclado en laptops Dell (apagado en arranque y ajuste al 50%).
+* **[check-kbd-backlight-boot.sh](../raw_configs/scripts/check-kbd-backlight-boot.sh)** y **[set-kbd-backlight-half.sh](../raw_configs/scripts/set-kbd-backlight-half.sh):** Control de retroiluminación del teclado en laptops Dell (verificación de arranque y ajuste al 50%, ejecutado declarativamente por `systemd.user.services.kbd-backlight` en [modules/desktop.nix](../modules/desktop.nix) con `ConditionPathExists=/sys/class/leds/dell::kbd_backlight`).
 
 ---
 

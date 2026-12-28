@@ -587,7 +587,7 @@ Este procedimiento documenta la operación del hipervisor nativo KVM/QEMU + `lib
 | **Permisos de usuario** | `jorge` en grupos `kvm` y `libvirt` | Operación completa de `virt-manager` y `virsh` (`qemu:///system`) sin `sudo` tras reiniciar sesión. |
 | **Red NAT `default` vs UFW** | Red `default` (`virbr0`, `192.168.122.0/24`) con `autostart`; cadenas `LIBVIRT_INP`/`LIBVIRT_FWI`/`LIBVIRT_FWO` insertadas antes de `ufw-*` | Provee DHCP, DNS y salida a internet a las VMs sin modificar `DEFAULT_FORWARD_POLICY="DROP"` en `/etc/default/ufw` ni abrir puertos en LAN/WAN. |
 
-### 2. Flujo Operativo para Laboratorios y Grabación de Tutoriales
+### 2. Flujo Operativo (Imágenes ISO, Snapshots y SSH)
 
 1. **Guardar imágenes ISO** en `/home/vms/iso/` (por ejemplo Debian netinst, Ubuntu Server, Alpine, Arch o Kali).
 2. **Abrir `virt-manager`** (crea discos `.qcow2` automáticamente en `/home/vms`).
@@ -605,7 +605,7 @@ Este procedimiento documenta la operación del hipervisor nativo KVM/QEMU + `lib
    # Listar snapshots existentes
    virsh -c qemu:///system snapshot-list --domain <nombre-vm>
    ```
-5. **Conexión SSH desde la terminal del host hacia la VM** (ideal para diseño dividido con terminal arriba y navegador abajo):
+5. **Conexión SSH desde la terminal del host hacia la VM:**
    ```bash
    virsh -c qemu:///system domifaddr <nombre-vm>
    ssh usuario@192.168.122.<IP>
