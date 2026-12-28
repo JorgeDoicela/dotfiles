@@ -4,7 +4,22 @@ Este documento detalla los procedimientos de ingeniería de sistemas ejecutados 
 
 ---
 
-## 1. Filosofía de Aprovisionamiento e Idempotencia
+## 1. Filosofía de Aprovisionamiento, Idempotencia y Arquitectura Modular
+
+El script [setup/instalar.sh](../setup/instalar.sh) opera como **orquestador declarativo** dividido en dos capas:
+
+1. **Núcleo Base Universal:** siempre se aplica en cualquier máquina (Hyprland, SDDM, PipeWire, TLP, SSH/UFW, `earlyoom`, `pcmanfm-qt`, GVFS/FUSE, `brightness-udev`, `qt5ct`/`qt6ct`, Brave, Flatpak).
+2. **Módulos Opcionales (`setup/modules/*.sh`):** gobernados declarativamente por el manifiesto `hosts/<hostname>/system.conf`. Si un host nuevo (por ejemplo, una PC de pocos recursos) no declara `system.conf` o fija variables en `0`, todos los módulos opcionales quedan deshabilitados por defecto.
+
+| Módulo (`setup/modules/`) | Variable en `system.conf` | Alcance |
+|---|---|---|
+| `steam.sh` | `ENABLE_STEAM` | Multiarch `i386`, Mesa 32 bits, `steam-installer`, `steam-devices` |
+| `wine.sh` | `ENABLE_WINE` | Multiarch `i386`, `wine`, `wine64`, `wine32:i386`, `winetricks`, `cabextract` |
+| `kvm.sh` | `ENABLE_KVM` | `qemu-kvm`, `libvirt`, `virt-manager`, `ovmf`, pool `/home/vms` bajo demanda |
+| `docker.sh` | `ENABLE_DOCKER` | `docker.io`, `docker-cli`, `data-root` en `/home/docker`, `docker.socket` |
+| `dotnet.sh` | `ENABLE_DOTNET` | Repositorio Microsoft + `dotnet-sdk-10.0` |
+| `pseint.sh` | `ENABLE_PSEINT` | PSeInt `20250314` en `/opt/pseint`, wrappers, iconos y `.desktop` |
+| `antigravity.sh` | `ENABLE_ANTIGRAVITY` | Repositorio APT `antigravity-app` y enlaces `/opt/antigravity-ide`, `/opt/agy` |
 
 El script está diseñado para ejecutarse múltiples veces de forma segura sin provocar corrupción de configuraciones existentes:
 
@@ -129,6 +144,20 @@ La suite de desarrollo Antigravity se aprovisiona siguiendo la separación está
 En una máquina nueva o tras actualizar configuraciones en `setup/etc/` (ejecutado desde la raíz del repositorio):
 
 ```bash
+# Inspeccionar el plan de módulos para el host actual o uno futuro (sin modificar nada)
+bash ./setup/instalar.sh --dry-run
+bash ./setup/instalar.sh --host pc-ligera --dry-run
+
+# Despliegue completo: núcleo base + capacidades declaradas en hosts/$(hostname)/system.conf
 sudo bash ./setup/instalar.sh
+
+# Instalar únicamente un módulo opcional puntual (ej. Steam o KVM)
+sudo bash ./setup/instalar.sh --only steam
+
+# Sobreescribir una capacidad al vuelo sobre el manifiesto del host
+sudo bash ./setup/instalar.sh --with-steam --without-kvm
+
+# Aplicar el manifiesto de un host específico
+sudo bash ./setup/instalar.sh --host jorge-terciaria
 ```
 El script reportará cada fase con indicadores legibles y ejecutará `update-grub` y `udevadm control --reload-rules` de forma automática.

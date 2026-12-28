@@ -137,6 +137,12 @@
       #!/usr/bin/env bash
       set -euo pipefail
 
+      if [ ! -x /usr/games/steam ]; then
+          echo "Error: Steam no está instalado en este equipo (/usr/games/steam)." >&2
+          echo "Para instalarlo: sudo bash ~/dotfiles-nix/setup/instalar.sh --only steam" >&2
+          exit 1
+      fi
+
       REGISTRY_VDF="$HOME/.steam/registry.vdf"
 
       # Asegurar symlink retrocompatible debian-installation si no existe
@@ -169,26 +175,26 @@
           fi
           if ! grep -q "CompatToolMapping" "$CONFIG_VDF" 2>/dev/null; then
               python3 -c '
-import os, sys
-path = sys.argv[1]
-with open(path, "r", encoding="utf-8") as f:
-    c = f.read()
-compat_block = """\t\t\t\t"EnableSteamDesktopPlay"\t\t"1"
-\t\t\t\t"SteamPlay"\t\t"1"
-\t\t\t\t"CompatToolMapping"
-\t\t\t\t{
-\t\t\t\t\t"0"
-\t\t\t\t\t{
-\t\t\t\t\t\t"name"\t\t"proton_9"
-\t\t\t\t\t\t"config"\t\t""
-\t\t\t\t\t\t"priority"\t\t"250"
-\t\t\t\t\t}
-\t\t\t\t}"""
-if "\"CompatToolMapping\"" not in c and "\"AutoUpdateWindowEnabled\"" in c:
-    c = c.replace("\"AutoUpdateWindowEnabled\"\t\t\"0\"", "\"AutoUpdateWindowEnabled\"\t\t\"0\"\n" + compat_block)
-with open(path, "w", encoding="utf-8") as f:
-    f.write(c)
-' "$CONFIG_VDF" 2>/dev/null || true
+      import os, sys
+      path = sys.argv[1]
+      with open(path, "r", encoding="utf-8") as f:
+          c = f.read()
+      compat_block = """\t\t\t\t"EnableSteamDesktopPlay"\t\t"1"
+      \t\t\t\t"SteamPlay"\t\t"1"
+      \t\t\t\t"CompatToolMapping"
+      \t\t\t\t{
+      \t\t\t\t\t"0"
+      \t\t\t\t\t{
+      \t\t\t\t\t\t"name"\t\t"proton_9"
+      \t\t\t\t\t\t"config"\t\t""
+      \t\t\t\t\t\t"priority"\t\t"250"
+      \t\t\t\t\t}
+      \t\t\t\t}"""
+      if "\"CompatToolMapping\"" not in c and "\"AutoUpdateWindowEnabled\"" in c:
+          c = c.replace("\"AutoUpdateWindowEnabled\"\t\t\"0\"", "\"AutoUpdateWindowEnabled\"\t\t\"0\"\n" + compat_block)
+      with open(path, "w", encoding="utf-8") as f:
+          f.write(c)
+      ' "$CONFIG_VDF" 2>/dev/null || true
           fi
       fi
 
