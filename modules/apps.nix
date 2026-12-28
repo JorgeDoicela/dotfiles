@@ -223,26 +223,33 @@
         "libreoffice-writer"
         "libreoffice-xsltfilter"
       ];
-      officeOverrides = builtins.listToAttrs (map (entryName: {
+      hiddenSystemEntries = [
+        "winetricks"
+        "rofi"
+        "rofi-theme-selector"
+        "pcmanfm-qt-desktop-pref"
+        "qt5ct"
+        "qt6ct"
+        "nwg-look"
+        "org.freedesktop.IBus.Setup"
+        "nvim"
+        "btop"
+        "yazi"
+      ];
+      hiddenEntries = hiddenOfficeEntries ++ hiddenSystemEntries;
+      hiddenOverrides = builtins.listToAttrs (map (entryName: {
         name = "applications/${entryName}.desktop";
         value = {
           text = ''
             [Desktop Entry]
             Type=Application
-            Name=LibreOffice ${entryName}
+            Name=${entryName}
             NoDisplay=true
           '';
         };
-      }) hiddenOfficeEntries);
+      }) hiddenEntries);
     in
-    officeOverrides // {
-      "applications/winetricks.desktop".text = ''
-        [Desktop Entry]
-        Type=Application
-        Name=Winetricks
-        NoDisplay=true
-      '';
-
+    hiddenOverrides // {
       "applications/Zoom.desktop".text = ''
         [Desktop Entry]
         Name=Zoom Workplace
