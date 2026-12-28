@@ -364,13 +364,54 @@ echo "=> Aprovisionando SDK de .NET oficial..."
 apt-get install -y --no-install-recommends dotnet-sdk-10.0 || true
 
 # 12. Aprovisionar PSeInt en /opt (Nivel 1 - Entorno de lógica y pseudocódigo)
+PSEINT_VERSION="20250314"
 if [ ! -d "/opt/pseint" ]; then
-    echo "=> Aprovisionando PSeInt en /opt/pseint..."
-    curl -fLo /tmp/pseint.tgz "https://downloads.sourceforge.net/project/pseint/20210609/pseint-l64-20210609.tgz"
-    tar -xzf /tmp/pseint.tgz -C /opt/
-    ln -sf /opt/pseint/pseint /usr/local/bin/pseint
-    ln -sf /opt/pseint/wxPSeInt /usr/local/bin/wxpseint
-    rm -f /tmp/pseint.tgz
+    echo "=> Aprovisionando PSeInt ${PSEINT_VERSION} en /opt/pseint..."
+    PSEINT_TMP="$(mktemp /tmp/pseint-XXXXXX.tgz)"
+    curl -fLo "$PSEINT_TMP" "https://downloads.sourceforge.net/project/pseint/${PSEINT_VERSION}/pseint-l64-${PSEINT_VERSION}.tgz"
+    tar -xzf "$PSEINT_TMP" -C /opt/
+    rm -f "$PSEINT_TMP"
+fi
+if [ -d "/opt/pseint" ]; then
+    echo "=> Asegurando wrappers, iconos y lanzador de PSeInt..."
+    rm -f /usr/local/bin/pseint /usr/local/bin/wxpseint
+    cat <<'EOF' > /usr/local/bin/pseint
+#!/bin/sh
+exec /opt/pseint/pseint "$@"
+EOF
+    cat <<'EOF' > /usr/local/bin/wxpseint
+#!/bin/sh
+exec /opt/pseint/wxPSeInt "$@"
+EOF
+    chmod 755 /usr/local/bin/pseint /usr/local/bin/wxpseint
+
+    for icon_size in 16 32 48 64 128; do
+        if [ -f "/opt/pseint/imgs/icon${icon_size}.png" ]; then
+            install -Dm644 "/opt/pseint/imgs/icon${icon_size}.png" "/usr/share/icons/hicolor/${icon_size}x${icon_size}/apps/pseint.png"
+        fi
+    done
+    if [ -f "/opt/pseint/imgs/icon128.png" ]; then
+        install -Dm644 "/opt/pseint/imgs/icon128.png" "/usr/share/pixmaps/pseint.png"
+    fi
+
+    cat <<'EOF' > /usr/share/applications/pseint.desktop
+[Desktop Entry]
+Version=1.0
+Name=PSeInt
+GenericName=IDE de Pseudocódigo
+GenericName[es]=IDE de Pseudocódigo
+Comment=Entorno de desarrollo educativo para pseudocódigo
+Comment[es]=Entorno de desarrollo educativo para pseudocódigo
+Exec=wxpseint %F
+Icon=pseint
+Terminal=false
+Type=Application
+Categories=Development;Education;IDE;
+MimeType=text/x-pseint;
+StartupNotify=true
+EOF
+    chmod 644 /usr/share/applications/pseint.desktop
+    command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database /usr/share/applications 2>/dev/null || true
 fi
 
 # 13. Enlaces globales para suites standalone en /opt (Antigravity IDE y CLI agy)

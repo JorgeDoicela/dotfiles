@@ -117,6 +117,11 @@ La suite de desarrollo Antigravity se aprovisiona siguiendo la separación está
 * **Antigravity IDE (Standalone):** Desplegado en `/opt/antigravity-ide/` y expuesto globalmente mediante enlace en `/usr/local/bin/antigravity-ide`. Se erradica la ubicación anterior en `~/.local/share/antigravity-ide` para unificar el estándar de Nivel 1.
 * **Antigravity CLI (`agy`):** Desplegado en `/opt/agy/agy` (en la partición raíz `/` sobre SSD) y expuesto globalmente en `/usr/local/bin/agy`, unificado con el estándar Nivel 1 de `/opt/` para arranque en frío instantáneo (< 0.5 s) y actualización vía `sudo agy update`.
 
+### 14. Entorno de Lógica y Pseudocódigo (PSeInt en `/opt`)
+* Se aprovisiona de forma idempotente **PSeInt `20250314`** (`wx3`/GTK3) en `/opt/pseint` mediante descarga verificada desde SourceForge.
+* En lugar de symlinks directos (que alteran `argv[0]` y rompen la resolución interna de `bin/` y `pseint.dir`), `instalar.sh` genera wrappers ejecutables en `/usr/local/bin/pseint` y `/usr/local/bin/wxpseint` (`exec /opt/pseint/... "$@"`).
+* Instala los iconos oficiales (`16`–`128 px`) en `/usr/share/icons/hicolor/` y `/usr/share/pixmaps/pseint.png`, y declara el lanzador `/usr/share/applications/pseint.desktop` (integrado con Rofi y con el atajo `Super + P`).
+
 ---
 
 ## 3. Ejecución del Script de Aprovisionamiento
