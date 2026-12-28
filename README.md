@@ -12,6 +12,7 @@ Configuración declarativa modular, ultralimpia y reproducible para Debian + Hyp
 dotfiles-nix/
 ├── flake.nix              # Entrada principal de Nix Flakes (Auto-descubrimiento dinámico de hosts)
 ├── flake.lock             # Bloqueo criptográfico inmutable de dependencias (Nixpkgs / Home Manager)
+├── user.nix               # Identidad personal centralizada (usuario, Git, teclado — único archivo a adaptar)
 ├── home.nix               # Configuración central de Home Manager (Variables globales, PATH, paquetes base)
 ├── switch                 # Wrapper operativo ejecutable con validación de host y auto-fallback
 ├── .github/               # Integración continua
@@ -25,10 +26,14 @@ dotfiles-nix/
 │   │   ├── default.nix    # Calibración mySystem y enlace de monitores
 │   │   ├── monitors.conf  # Geometría de pantallas
 │   │   └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
-│   └── jorge-secundaria/  # Laptop auxiliar (Dual display 768p, perfil "balanced" + compensación franja rota)
-│       ├── default.nix    # Calibración compacta, 2 barras Waybar declarativas
-│       ├── monitors.conf  # Geometría dual + addreserved 228px
-│       └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
+│   ├── jorge-secundaria/  # Laptop auxiliar (Dual display 768p, perfil "balanced" + compensación franja rota)
+│   │   ├── default.nix    # Calibración compacta, 2 barras Waybar declarativas
+│   │   ├── monitors.conf  # Geometría dual + addreserved 228px
+│   │   └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
+│   └── example/           # Plantilla base lista para copiar en nuevos equipos o por terceros
+│       ├── default.nix    # Perfil genérico comentado
+│       ├── monitors.conf  # Escala nativa 1.0 automática
+│       └── system.conf    # Todos los módulos opcionales en 0 (perfil ligero)
 ├── modules/               # Módulos declarativos de Home Manager
 │   ├── style.nix          # Opciones tipadas mySystem (performanceProfile), temas GTK/Qt6CT, Bibata y fuentes
 │   ├── desktop.nix        # Waybar declarativo, Rofi, SwayNC, SwayOSD, Hyprshell, PCManFM-Qt y sesión
@@ -95,7 +100,27 @@ Para aplicar cambios localmente en la máquina activa, utiliza el script wrapper
 
 ---
 
-## 5. Despliegue en una Nueva Laptop (2 Pasos)
+## 5. Adaptar a tu Usuario y Hardware (3 Pasos)
+
+Si utilizas este repositorio como base en tu propia máquina (Debian + Hyprland + Nix):
+
+1. **Edita tu identidad en [user.nix](user.nix):** cambia `username`, `homeDirectory`, `defaultHost`, `gitName`, `gitEmail`, `gitSignCommits` y `kbLayout`.
+2. **Crea el perfil de tu equipo desde la plantilla:**
+   ```bash
+   cp -r hosts/example "hosts/$(hostname)"
+   ```
+   Ajusta `performanceProfile` (`low` / `balanced` / `full`) en `default.nix` y activa en `system.conf` solo los módulos opcionales que necesites (`1` = habilitar, `0` = omitir).
+3. **Valida y despliega:**
+   ```bash
+   bash ./setup/instalar.sh --dry-run
+   sudo bash ./setup/instalar.sh
+   git add user.nix "hosts/$(hostname)"
+   nix flake check . && ./switch
+   ```
+
+---
+
+## 6. Despliegue en una Nueva Laptop (2 Pasos)
 
 ### Paso 1: Configurar Hostname y Aprovisionar Sistema Base (Debian)
 

@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, userConfig, ... }:
 
 {
   # Configuración declarativa de Git endurecida (firma SSH, rebase, histogram diff, rerere)
@@ -6,18 +6,18 @@
     enable = true;
     settings = {
       user = {
-        name = "JorgeDoicela";
-        email = "ismael02doicela@gmail.com";
-        signingkey = "~/.ssh/id_ed25519_github.pub";
+        name = userConfig.gitName;
+        email = userConfig.gitEmail;
+        signingkey = userConfig.gitSigningKey;
       };
       gpg = {
         format = "ssh";
       };
       commit = {
-        gpgsign = true;
+        gpgsign = userConfig.gitSignCommits;
       };
       tag = {
-        gpgsign = true;
+        gpgsign = userConfig.gitSignCommits;
       };
       init = {
         defaultBranch = "main";

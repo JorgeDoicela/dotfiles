@@ -1,4 +1,4 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, userConfig, ... }:
 
 let
   isLowPerf = config.mySystem.performanceProfile == "low";
@@ -173,14 +173,18 @@ in
     '';
   xdg.configFile."hypr/userprefs.conf".text =
     builtins.replaceStrings
-      [ "@CURSOR_SENSITIVITY@"
+      [ "@KB_LAYOUT@"
+        "@KB_OPTIONS@"
+        "@CURSOR_SENSITIVITY@"
         "@SCROLL_FACTOR@"
         "@HYPR_ACTIVE_BORDER@"
         "@HYPR_BORDER_SIZE@"
         "@HYPR_ROUNDING@"
         "@LOCALE_ARCHIVE@"
       ]
-      [ config.mySystem.cursorSensitivity
+      [ userConfig.kbLayout
+        userConfig.kbOptions
+        config.mySystem.cursorSensitivity
         config.mySystem.scrollFactor
         config.mySystem.hyprActiveBorder
         (toString config.mySystem.hyprBorderSize)

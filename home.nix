@@ -1,15 +1,12 @@
-{ config, pkgs, ... }:
+{ config, pkgs, userConfig, ... }:
 
 {
-  home.username = "jorge";
-  home.homeDirectory = "/home/jorge";
+  home.username = userConfig.username;
+  home.homeDirectory = userConfig.homeDirectory;
   home.stateVersion = "24.05";
 
   # Habilitar la gestión propia de Home Manager
   programs.home-manager.enable = true;
-
-  # Permitir paquetes con licencia privativa (ej. Zoom)
-  nixpkgs.config.allowUnfree = true;
 
   home.sessionPath = [
     "$HOME/.local/bin"

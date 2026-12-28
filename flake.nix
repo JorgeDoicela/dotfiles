@@ -12,6 +12,7 @@
   outputs = { nixpkgs, home-manager, ... }:
     let
       system = "x86_64-linux";
+      userConfig = import ./user.nix;
       pkgs = import nixpkgs {
         inherit system;
         config.allowUnfree = true;
@@ -26,6 +27,7 @@
 
       mkHostConfig = hostName: home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
+        extraSpecialArgs = { inherit userConfig; };
         modules = [
           ./home.nix
           (./hosts + "/${hostName}")
@@ -33,13 +35,13 @@
       };
 
       generatedHosts = builtins.listToAttrs (map (hostName: {
-        name = "jorge@${hostName}";
+        name = "${userConfig.username}@${hostName}";
         value = mkHostConfig hostName;
       }) hostDirs);
     in {
       homeConfigurations = generatedHosts // {
         # Alias por defecto para compatibilidad directa
-        "jorge" = mkHostConfig "jorge-terciaria";
+        "${userConfig.username}" = mkHostConfig userConfig.defaultHost;
       };
     };
 }
