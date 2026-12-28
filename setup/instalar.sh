@@ -55,7 +55,7 @@ safe_copy "$CURRENT_DIR/etc/antigravity-app.list" /etc/apt/sources.list.d/antigr
 
 # 2. Copiar archivos de configuración de etc
 echo "=> Copiando archivos de optimización y arranque silencioso..."
-mkdir -p /etc/sysctl.d /etc/ssh/sshd_config.d /etc/default/grub.d /etc/systemd/system/systemd-fsck@.service.d /etc/systemd/system/systemd-fsck-root.service.d /etc/plymouth /etc/systemd /etc/bluetooth /boot/grub/themes /etc/default
+mkdir -p /etc/sysctl.d /etc/ssh/sshd_config.d /etc/default/grub.d /etc/systemd/system/systemd-fsck@.service.d /etc/systemd/system/systemd-fsck-root.service.d /etc/systemd /etc/bluetooth /boot/grub/themes /etc/default
 
 # Limpiar configuraciones redundantes o conflictivas de sysctl
 rm -f /etc/sysctl.d/99-sysctl.conf
@@ -178,6 +178,9 @@ apt-get install -y --no-install-recommends \
     qml6-module-qtmultimedia \
     qml6-module-qtquick-virtualkeyboard \
     libqt6svg6 \
+    qt5ct \
+    qt6ct \
+    brightness-udev \
     hyprland \
     hyprland-guiutils \
     hyprpolkitagent \
