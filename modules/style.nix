@@ -67,6 +67,11 @@
       default = "rgba(ffffffff)";
       description = "Color o gradiente del borde de ventana activa en Hyprland";
     };
+    hyprBorderSize = lib.mkOption {
+      type = lib.types.int;
+      default = 1;
+      description = "Grosor en píxeles del borde de ventanas en Hyprland";
+    };
     hyprRounding = lib.mkOption {
       type = lib.types.int;
       default = 14;

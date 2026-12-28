@@ -21,7 +21,8 @@
       "VK_DRIVER_FILES,/usr/share/vulkan/icd.d/intel_icd.json"
       "MESA_VK_DEVICE_SELECT,8086:5917!"
     ];
-    hyprActiveBorder = "rgba(ffffffb3)";
+    hyprBorderSize = 2;
+    hyprActiveBorder = "rgba(ffffffc6)";
     cursorSensitivity = "0.35"; # Ligero incremento de respuesta (+0.10) para un movimiento sutilmente más ágil
     scrollFactor = "0.27";      # Punto medio fino calibrado para el touchpad
   };

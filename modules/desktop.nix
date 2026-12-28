@@ -176,12 +176,14 @@ in
       [ "@CURSOR_SENSITIVITY@"
         "@SCROLL_FACTOR@"
         "@HYPR_ACTIVE_BORDER@"
+        "@HYPR_BORDER_SIZE@"
         "@HYPR_ROUNDING@"
         "@LOCALE_ARCHIVE@"
       ]
       [ config.mySystem.cursorSensitivity
         config.mySystem.scrollFactor
         config.mySystem.hyprActiveBorder
+        (toString config.mySystem.hyprBorderSize)
         (toString config.mySystem.hyprRounding)
         "${pkgs.glibcLocalesUtf8}/lib/locale/locale-archive"
       ]
