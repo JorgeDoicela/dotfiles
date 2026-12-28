@@ -65,6 +65,13 @@ Tras la activación de Home Manager, `antigravity-app` ya queda instalada y actu
    ```
    *(El enlace `/usr/local/bin/antigravity-ide` también queda asegurado de forma idempotente por `setup/instalar.sh`).*
 
+3. **Aplicaciones `.deb` externas opcionales (fuera de repositorios Debian):**
+   Para equipos de trabajo donde se requieran **Obsidian**, **Zoom Workplace** u **ONLYOFFICE Desktop Editors**, descargar el paquete `.deb` oficial de su sitio y desplegarlo con resolución automática de dependencias:
+   ```bash
+   sudo apt install -y ./obsidian_*.deb ./zoom_amd64.deb ./onlyoffice-desktopeditors_amd64.deb
+   ```
+   *(El wrapper `~/.local/bin/zoom`, su lanzador `Zoom.desktop` y los enlaces `zoommtg://` ya quedan configurados automáticamente por Home Manager).*
+
 ---
 
 ## Runbook 2: Agregar una Nueva Laptop al Repositorio

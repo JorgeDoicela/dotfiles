@@ -8,7 +8,7 @@ Este documento detalla los procedimientos de ingeniería de sistemas ejecutados 
 
 El script [setup/instalar.sh](../setup/instalar.sh) opera como **orquestador declarativo** dividido en dos capas:
 
-1. **Núcleo Base Universal:** siempre se aplica en cualquier máquina (Hyprland, SDDM, PipeWire, TLP, SSH/UFW, `earlyoom`, `pcmanfm-qt`, GVFS/FUSE, `brightness-udev`, `qt5ct`/`qt6ct`, Brave, Flatpak).
+1. **Núcleo Base Universal:** siempre se aplica en cualquier máquina (Hyprland, `hyprpicker`, SDDM, Alacritty, PipeWire, TLP, SSH/UFW, `earlyoom`, `pcmanfm-qt`, `blueman`, `gnome-keyring`, `seahorse`, `sioyek`, `vlc`, `imv`, `poppler-utils`, `chafa`, GVFS/FUSE, `brightness-udev`, `qt5ct`/`qt6ct`, Brave, Flatpak).
 2. **Módulos Opcionales (`setup/modules/*.sh`):** gobernados declarativamente por el manifiesto `hosts/<hostname>/system.conf`. Si un host nuevo (por ejemplo, una PC de pocos recursos) no declara `system.conf` o fija variables en `0`, todos los módulos opcionales quedan deshabilitados por defecto.
 
 | Módulo (`setup/modules/`) | Variable en `system.conf` | Alcance |
@@ -20,6 +20,7 @@ El script [setup/instalar.sh](../setup/instalar.sh) opera como **orquestador dec
 | `dotnet.sh` | `ENABLE_DOTNET` | Repositorio Microsoft + `dotnet-sdk-10.0` |
 | `pseint.sh` | `ENABLE_PSEINT` | PSeInt `20250314` en `/opt/pseint`, wrappers, iconos y `.desktop` |
 | `antigravity.sh` | `ENABLE_ANTIGRAVITY` | Repositorio APT `antigravity-app` y enlaces `/opt/antigravity-ide`, `/opt/agy` |
+| `netsec.sh` | `ENABLE_NETSEC` | `wireshark`, `tshark`, `adb` y pertenencia al grupo `wireshark` |
 
 El script está diseñado para ejecutarse múltiples veces de forma segura sin provocar corrupción de configuraciones existentes:
 
