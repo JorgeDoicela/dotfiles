@@ -22,7 +22,7 @@ fi
 echo "[INFO] Validando perfil de despliegue: $PROFILE"
 
 # Extraer el hostname si tiene el formato user@hostname
-if [[ "$PROFILE" =~ ^[a-zA-Z0-9_-]+@([a-zA-Z0-9_-]+)$ ]]; then
+if [[ "$PROFILE" =~ ^[a-zA-Z0-9._-]+@([a-zA-Z0-9._-]+)$ ]]; then
     HOST_NAME="${BASH_REMATCH[1]}"
     if [[ ! -d "$SCRIPT_DIR/hosts/$HOST_NAME" ]]; then
         echo "[ERROR] El host '$HOST_NAME' no existe en $SCRIPT_DIR/hosts/" >&2
