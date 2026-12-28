@@ -12,7 +12,7 @@ install_module_steam() {
         steam-installer \
         steam-devices \
         mesa-vulkan-drivers:i386 \
-        libgl1-mesa-dri:i386 || apt-get install -y -t trixie-backports \
+        libgl1-mesa-dri:i386 || apt-get install -y --no-install-recommends -t trixie-backports \
         steam-installer \
         steam-devices \
         mesa-vulkan-drivers:i386 \

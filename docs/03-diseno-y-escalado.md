@@ -149,9 +149,7 @@ xdg.configFile."waybar/config.json".text = builtins.toJSON config.mySystem.wayba
 * **Host Estándar / Panel Único ([hosts/jorge-terciaria/default.nix](../hosts/jorge-terciaria/default.nix)):**
   * No requiere declarar nada sobre Waybar. Hereda automáticamente la barra horizontal por defecto de 26px definida en `mySystem.waybarConfig`, vinculada a `output = [ "eDP-1" ]`.
 * **Host Multi-Monitor ([hosts/jorge-secundaria/default.nix](../hosts/jorge-secundaria/default.nix)):**
-  * Sobreescribe `mySystem.waybarConfig` declarando dos barras independientes:
-    * **Barra Externa (`HDMI-A-1` / `DP-1`):** Altura de 26px con suite completa y margen 0.
-    * **Barra Interna (`eDP-1`):** Altura de 24px con margen compensado de 228px (`margin-left = 228`) para esquivar la franja rota de la pantalla física.
+  * Sobreescribe `mySystem.waybarConfig` declarando dos barras independientes de `24px` de altura y `margin-left = 0` (`HDMI-A-1`/`DP-1` y `eDP-1`); la compensación de 228px sobre `eDP-1` la aplica Hyprland directamente vía `addreserved`.
 * **Rotación Vertical ([raw_configs/waybar/config_vertical.json](../raw_configs/waybar/config_vertical.json)):**
   * Altura de `28px` auto-cargada por [start_waybar.sh](../raw_configs/hypr/start_waybar.sh) cuando [hypr-rotate](../raw_configs/scripts/hypr-rotate) cambia la orientación a 90° o 270°.
 

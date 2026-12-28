@@ -75,6 +75,10 @@ while [[ $# -gt 0 ]]; do
                 echo "Error: --host requiere un nombre de host." >&2
                 exit 1
             fi
+            if [[ ! "$2" =~ ^[a-zA-Z0-9._-]+$ ]]; then
+                echo "Error: Nombre de host inválido '$2'." >&2
+                exit 1
+            fi
             CURRENT_HOST="$2"
             shift 2
             ;;
@@ -165,7 +169,10 @@ safe_copy() {
         if cmp -s "$src" "$dest"; then
             return 0
         fi
-        cp -a "$dest" "${dest}.bak.$(date +%Y%m%d_%H%M%S)"
+        local backup_dir
+        backup_dir="/var/backups/dotfiles-nix$(dirname "$dest")"
+        mkdir -p "$backup_dir"
+        cp -a "$dest" "${backup_dir}/$(basename "$dest").bak.$(date +%Y%m%d_%H%M%S)"
     fi
     cp "$src" "$dest"
 }
@@ -236,7 +243,7 @@ if [ -f /etc/bluetooth/main.conf ]; then
     sed -i 's/^[#[:space:]]*AutoEnable[[:space:]]*=.*/AutoEnable=false/' /etc/bluetooth/main.conf
 fi
 
-# 3. Detección condicional de hardware (Teclado Dell y GPU AMD)
+# 3. Detección condicional de hardware Dell (retroiluminación teclado)
 SYS_VENDOR="$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo "")"
 if [[ "$SYS_VENDOR" =~ ^(Dell.*|DELL.*) ]]; then
     echo "=> Hardware Dell detectado ($SYS_VENDOR). Configurando timeout de retroiluminación..."
@@ -247,36 +254,27 @@ else
     echo "=> Hardware no es Dell ($SYS_VENDOR). Omitiendo servicio de teclado Dell."
 fi
 
-bash "$CURRENT_DIR/aplicar-grub-sddm.sh"
-
-if lspci -d ::0300 2>/dev/null | grep -iE "Advanced Micro Devices|AMD" >/dev/null; then
-    echo "=> GPU AMD detectada. Instalando control de energía amdgpu..."
-    mkdir -p /usr/local/sbin /etc/udev/rules.d /etc/systemd/system
-    safe_copy "$CURRENT_DIR/amdgpu/amdgpu-powersave" /usr/local/sbin/amdgpu-powersave
-    chmod +x /usr/local/sbin/amdgpu-powersave
-    safe_copy "$CURRENT_DIR/amdgpu/amdgpu-performance" /usr/local/sbin/amdgpu-performance
-    chmod +x /usr/local/sbin/amdgpu-performance
-    safe_copy "$CURRENT_DIR/amdgpu/amdgpu-powersave.service" /etc/systemd/system/amdgpu-powersave.service
-    safe_copy "$CURRENT_DIR/amdgpu/91-amdgpu-powersave.rules" /etc/udev/rules.d/91-amdgpu-powersave.rules
-    systemctl enable amdgpu-powersave.service
-    udevadm control --reload-rules
-else
-    echo "=> GPU AMD no detectada. Omitiendo servicios amdgpu."
-fi
-
-# 4. Provisión defensiva de Swap (8 GB en /home/swapfile si no existe swap activa)
+# 4. Provisión defensiva de Swap (8 GB en /home/swapfile si no existe swap activa y hay >12 GB libres)
 echo "=> Verificando estado de la memoria swap..."
 SWAP_ACTIVE="$(swapon --show --noheadings 2>/dev/null || true)"
 if [[ -z "$SWAP_ACTIVE" ]]; then
-    echo "=> No se detectó swap activa. Creando /home/swapfile de 8 GB..."
-    if [ ! -f /home/swapfile ]; then
-        fallocate -l 8G /home/swapfile || dd if=/dev/zero of=/home/swapfile bs=1M count=8192 status=none
-        chmod 600 /home/swapfile
-        mkswap /home/swapfile
-    fi
-    swapon /home/swapfile 2>/dev/null || true
-    if ! grep -q "/home/swapfile" /etc/fstab; then
-        echo "/home/swapfile none swap sw 0 0" >> /etc/fstab
+    HOME_AVAIL_KB="$(df -Pk /home | awk 'NR==2 {print $4}')"
+    if [ "${HOME_AVAIL_KB:-0}" -gt 12582912 ]; then
+        echo "=> No se detectó swap activa. Creando /home/swapfile de 8 GB..."
+        if [ ! -f /home/swapfile ]; then
+            fallocate -l 8G /home/swapfile || dd if=/dev/zero of=/home/swapfile bs=1M count=8192 status=none
+            chmod 600 /home/swapfile
+            mkswap /home/swapfile
+        fi
+        if swapon /home/swapfile 2>/dev/null; then
+            if ! grep -q "/home/swapfile" /etc/fstab; then
+                echo "/home/swapfile none swap sw 0 0" >> /etc/fstab
+            fi
+        else
+            echo "=> Aviso: no se pudo activar /home/swapfile (ej. filesystem incompatible); se omite entrada en /etc/fstab." >&2
+        fi
+    else
+        echo "=> Espacio libre insuficiente en /home (<12 GB). Omitiendo creación de /home/swapfile."
     fi
 else
     echo "=> Memoria swap activa detectada. Omitiendo creación de swapfile."
@@ -296,6 +294,7 @@ apt-get update
 apt-get install -y --no-install-recommends \
     curl \
     git \
+    pciutils \
     build-essential \
     pkg-config \
     libssl-dev \
@@ -337,6 +336,30 @@ apt-get install -y --no-install-recommends \
     gvfs-fuse \
     ffmpeg \
     ffmpegthumbnailer || true
+
+# 6.1 GRUB, SDDM y detección condicional de GPU AMD (tras garantizar git, sddm y pciutils)
+bash "$CURRENT_DIR/aplicar-grub-sddm.sh"
+
+if lspci -nn 2>/dev/null | grep -iE "(VGA|3D|Display).*(AMD|Advanced Micro Devices)" >/dev/null; then
+    echo "=> GPU AMD detectada. Instalando control de energía amdgpu..."
+    mkdir -p /usr/local/sbin /etc/udev/rules.d /etc/systemd/system
+    safe_copy "$CURRENT_DIR/amdgpu/amdgpu-powersave" /usr/local/sbin/amdgpu-powersave
+    chmod +x /usr/local/sbin/amdgpu-powersave
+    safe_copy "$CURRENT_DIR/amdgpu/amdgpu-performance" /usr/local/sbin/amdgpu-performance
+    chmod +x /usr/local/sbin/amdgpu-performance
+    safe_copy "$CURRENT_DIR/amdgpu/amdgpu-powersave.service" /etc/systemd/system/amdgpu-powersave.service
+    safe_copy "$CURRENT_DIR/amdgpu/91-amdgpu-powersave.rules" /etc/udev/rules.d/91-amdgpu-powersave.rules
+    systemctl enable amdgpu-powersave.service
+    udevadm control --reload-rules
+else
+    echo "=> GPU AMD no detectada. Omitiendo servicios amdgpu."
+fi
+
+# Aplicar sysctl y habilitar TLP solo en equipos con batería (laptops)
+sysctl --system >/dev/null 2>&1 || true
+if compgen -G "/sys/class/power_supply/BAT*" >/dev/null 2>&1; then
+    systemctl enable --now tlp.service 2>/dev/null || true
+fi
 
 # 7. FUSE, TRIM SSD, higiene de servicios/timers y optimización de GVFS
 if [ -f /etc/fuse.conf ]; then

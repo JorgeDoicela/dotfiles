@@ -78,6 +78,10 @@
               FLAGS+=("$line")
           done < "$HOME/.config/brave-flags.conf"
       fi
+      if [ ! -x /usr/bin/brave-browser-stable ]; then
+          echo "Error: Brave Browser no está instalado en este equipo (/usr/bin/brave-browser-stable)." >&2
+          exit 1
+      fi
       exec /usr/bin/brave-browser-stable "''${FLAGS[@]}" "$@"
     '';
   };
@@ -95,6 +99,11 @@
       if [ "$#" -eq 0 ] && command -v hyprctl >/dev/null 2>&1 && hyprctl clients -j 2>/dev/null | ${pkgs.jq}/bin/jq -e '.[] | select(.class == "zoom")' >/dev/null 2>&1; then
           hyprctl dispatch focuswindow class:^zoom$ >/dev/null 2>&1
           exit 0
+      fi
+
+      if [ ! -x /usr/bin/zoom ]; then
+          echo "Error: Zoom no está instalado en este equipo (/usr/bin/zoom)." >&2
+          exit 1
       fi
 
       exec env -u QT_STYLE_OVERRIDE -u QT_QPA_PLATFORMTHEME -u QT_PLUGIN_PATH /usr/bin/zoom "$@"
@@ -119,6 +128,11 @@
       if [ "''${#ARGS[@]}" -eq 0 ] && command -v hyprctl >/dev/null 2>&1 && hyprctl clients -j 2>/dev/null | ${pkgs.jq}/bin/jq -e '.[] | select(.class == "com.rtosta.zapzap" or .class == "zapzap")' >/dev/null 2>&1; then
           hyprctl dispatch focuswindow "class:^(com\.rtosta\.zapzap|zapzap)$" >/dev/null 2>&1
           exit 0
+      fi
+
+      if [ ! -x /usr/bin/flatpak ]; then
+          echo "Error: Flatpak no está instalado en este equipo (/usr/bin/flatpak)." >&2
+          exit 1
       fi
 
       exec /usr/bin/flatpak run com.rtosta.zapzap "''${ARGS[@]}"

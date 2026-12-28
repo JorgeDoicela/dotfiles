@@ -23,7 +23,7 @@ git clone https://github.com/JorgeDoicela/dotfiles-nix.git "$DOTFILES_DIR"
 cd "$DOTFILES_DIR"
 sudo bash ./setup/instalar.sh
 ```
-*Este paso configurará repositorios, llaves GPG, TLP para batería, GRUB silencioso, servicios de GPU AMD y paquetes base.*
+*Este paso configura el núcleo base (repositorios, TLP, GRUB silencioso, SDDM, servicios GPU AMD) y los módulos opcionales declarados en `hosts/<hostname>/system.conf` (puedes inspeccionar el plan antes con `bash ./setup/instalar.sh --dry-run` o añadir módulos con `--with-<mod>` / `--only <mod>`).*
 
 ### Paso 3: Instalar Nix (Determinate Systems Installer)
 Ejecuta el instalador oficial recomendado:
@@ -94,11 +94,21 @@ Gracias al motor de **auto-descubrimiento dinámico** en [flake.nix](../flake.ni
    }
    ```
    *(Nota: Waybar se genera automáticamente a partir de la barra base declarativa en `mySystem.waybarConfig`. Si la máquina usa una sola pantalla estándar, no requiere configuraciones adicionales de barra).*
-3. **Crear `hosts/jorge-cuarta/monitors.conf`:**
-   Declara la geometría del panel de la laptop:
+3. **Crear `hosts/jorge-cuarta/monitors.conf` y `hosts/jorge-cuarta/system.conf`:**
+   Declara la geometría del panel en `monitors.conf` (si se omite, `modules/desktop.nix` aplica el fallback `monitor = , preferred, auto, 1`):
    ```ini
    monitor = eDP-1, preferred, auto, 1
    monitor = , preferred, auto, 1
+   ```
+   Y declara las capacidades opcionales de Nivel 1 en `hosts/jorge-cuarta/system.conf` (en equipos de pocos recursos basta omitirlo o dejar los módulos en `0`):
+   ```bash
+   ENABLE_STEAM=0
+   ENABLE_WINE=0
+   ENABLE_KVM=0
+   ENABLE_DOCKER=0
+   ENABLE_DOTNET=0
+   ENABLE_PSEINT=0
+   ENABLE_ANTIGRAVITY=0
    ```
 4. **Verificar que el Flake detecte el host y valide con éxito:**
    ```bash

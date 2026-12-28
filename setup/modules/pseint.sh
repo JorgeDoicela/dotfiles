@@ -9,8 +9,9 @@ install_module_pseint() {
         echo "=> Descargando e instalando PSeInt ${pseint_version}..."
         local pseint_tmp
         pseint_tmp="$(mktemp /tmp/pseint-XXXXXX.tgz)"
-        curl -fLo "$pseint_tmp" "https://downloads.sourceforge.net/project/pseint/${pseint_version}/pseint-l64-${pseint_version}.tgz"
-        tar -xzf "$pseint_tmp" -C /opt/
+        if curl -fLo "$pseint_tmp" "https://downloads.sourceforge.net/project/pseint/${pseint_version}/pseint-l64-${pseint_version}.tgz"; then
+            tar -xzf "$pseint_tmp" -C /opt/
+        fi
         rm -f "$pseint_tmp"
     fi
 

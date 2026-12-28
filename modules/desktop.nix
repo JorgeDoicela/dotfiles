@@ -107,6 +107,8 @@ in
 
   # Enlaces declarativos comunes de Hyprland
   xdg.configFile."hypr/hyprland.conf".source = ../raw_configs/hypr/hyprland.conf;
+  # Fallback declarativo de monitores (escala nativa 1.0) para nuevos hosts sin monitors.conf propio
+  xdg.configFile."hypr/monitors.conf".text = lib.mkDefault "monitor = , preferred, auto, 1\n";
   xdg.configFile."hypr/host-env.conf".text =
     if config.mySystem.hyprHostEnv == [ ] then
       "# Sin variables de entorno específicas de hardware para este host\n"

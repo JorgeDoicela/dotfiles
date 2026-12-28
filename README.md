@@ -23,10 +23,12 @@ dotfiles-nix/
 ├── hosts/                 # Perfiles de hardware por máquina (Auto-descubiertos)
 │   ├── jorge-terciaria/   # Laptop terciaria (1080p, perfil térmico silencioso "low", lectura/video)
 │   │   ├── default.nix    # Calibración mySystem y enlace de monitores
-│   │   └── monitors.conf
+│   │   ├── monitors.conf  # Geometría de pantallas
+│   │   └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
 │   └── jorge-secundaria/  # Laptop auxiliar (Dual display 768p, perfil "balanced" + compensación franja rota)
 │       ├── default.nix    # Calibración compacta, 2 barras Waybar declarativas
-│       └── monitors.conf
+│       ├── monitors.conf  # Geometría dual + addreserved 228px
+│       └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
 ├── modules/               # Módulos declarativos de Home Manager
 │   ├── style.nix          # Opciones tipadas mySystem (performanceProfile), temas GTK/Qt6CT, Bibata y fuentes
 │   ├── desktop.nix        # Waybar declarativo, Rofi, SwayNC, SwayOSD, Hyprshell, PCManFM-Qt y sesión
@@ -34,9 +36,13 @@ dotfiles-nix/
 │   ├── shell.nix          # Zsh, Tmux, Starship, FZF, Zoxide, Bat, Direnv, Delta, Git (firma SSH) y GitHub CLI
 │   └── scripts.nix        # Wrappers e inyección declarativa de scripts a ~/.local/bin/
 ├── setup/                 # Aprovisionamiento del sistema base Debian (/etc/, TLP, sysctl, SDDM, GRUB)
-│   ├── instalar.sh        # Script maestro idempotente con detección condicional de hardware y swap
+│   ├── instalar.sh        # Orquestador idempotente (núcleo base + módulos opcionales + --dry-run)
+│   ├── modules/           # Módulos opcionales Nivel 1 (steam, wine, kvm, docker, dotnet, pseint, antigravity)
 │   ├── aplicar-grub-sddm.sh # Configuración modular de arranque silencioso y display manager
 │   ├── etc/               # Drop-ins modulares para /etc/ (Docker daemon, sysctl, SSH, TLP)
+│   ├── keyrings/          # Llaves GPG oficiales (Brave, Microsoft, Antigravity)
+│   ├── sddm/              # Tema y recursos de SDDM
+│   ├── themes/            # Tema GRUB Apple Dark
 │   └── amdgpu/            # Scripts y reglas udev para control dinámico de energía de GPU AMD
 └── raw_configs/           # Fuentes de configuración estática y plantillas con inyección de tokens
 ```
@@ -106,7 +112,7 @@ Para aplicar cambios localmente en la máquina activa, utiliza el script wrapper
    cd "$DOTFILES_DIR"
    sudo bash ./setup/instalar.sh
    ```
-   *Este script aprovisiona automáticamente de forma idempotente: repositorios oficiales, llaves GPG de Brave, swapfile defensivo de 8 GB en `/home/swapfile`, `data-root` de Docker en `/home/docker`, servicios de hardware condicionales (Dell/AMD), TLP para batería, GRUB silencioso y temas de SDDM.*
+   *Este orquestador aprovisiona automáticamente de forma idempotente el núcleo base (repositorios oficiales, Brave, swapfile defensivo en `/home/swapfile`, servicios de hardware condicionales Dell/AMD, TLP, GRUB silencioso, SDDM) y únicamente los módulos opcionales habilitados en `hosts/<hostname>/system.conf` (`steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`; todos en `0` por defecto para equipos de pocos recursos).*
 
 ### Paso 2: Desplegar el Entorno Declarativo con Nix
 

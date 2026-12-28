@@ -125,7 +125,7 @@
   # Configuración declarativa de Xresources
   xresources.properties = {
     "Xcursor.theme" = "Bibata-Modern-Ice";
-    "Xcursor.size" = 24;
+    "Xcursor.size" = config.mySystem.cursorSize;
   };
 
   # Starship Prompt

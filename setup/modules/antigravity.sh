@@ -10,7 +10,7 @@ install_module_antigravity() {
     apt-get update
     apt-get install -y --no-install-recommends antigravity-app || true
 
-    if [ -d "/opt/antigravity-ide" ]; then
+    if [ -x "/opt/antigravity-ide/antigravity-ide" ]; then
         ln -sfn /opt/antigravity-ide/antigravity-ide /usr/local/bin/antigravity-ide
     fi
     if [ -x "/opt/agy/agy" ]; then

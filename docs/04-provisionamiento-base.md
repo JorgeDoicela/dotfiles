@@ -24,18 +24,23 @@ El script [setup/instalar.sh](../setup/instalar.sh) opera como **orquestador dec
 El script está diseñado para ejecutarse múltiples veces de forma segura sin provocar corrupción de configuraciones existentes:
 
 * **Modo Estricto:** Ejecutado bajo `set -euo pipefail`.
-* **Respaldos Automáticos Timestamped (`safe_copy`):**
+* **Respaldos Automáticos Timestamped fuera de `*.d/` (`safe_copy`):**
   ```bash
   safe_copy() {
       local src="$1"
       local dest="$2"
       if [ -f "$dest" ]; then
-          cp -a "$dest" "${dest}.bak.$(date +%Y%m%d_%H%M%S)"
+          if cmp -s "$src" "$dest"; then
+              return 0
+          fi
+          local backup_dir="/var/backups/dotfiles-nix$(dirname "$dest")"
+          mkdir -p "$backup_dir"
+          cp -a "$dest" "${backup_dir}/$(basename "$dest").bak.$(date +%Y%m%d_%H%M%S)"
       fi
       cp "$src" "$dest"
   }
   ```
-  Antes de sobreescribir cualquier archivo crítico en `/etc/`, genera una copia de respaldo con fecha y hora exacta para garantizar capacidades inmediatas de rollback.
+  Compara el archivo con `cmp -s` antes de copiar y guarda respaldos en `/var/backups/dotfiles-nix/` (evitando ensuciar `/etc/apt/*.d/` con archivos `.bak.*`).
 
 ---
 
@@ -69,7 +74,7 @@ Arquitectura 100% *drop-in* (idéntica a GRUB y SDDM) con `/etc/tlp.conf` limpio
 * **Bluetooth Apagado en Boot:** Modificación de `AutoEnable=false` en `/etc/bluetooth/main.conf` para evitar gasto innecesario de batería al arrancar la laptop.
 * **Control de Teclado Dell (Condicional):** El servicio [dell-kbd-backlight-timeout.service](../setup/etc/dell-kbd-backlight-timeout.service) solo se instala y activa si `/sys/class/dmi/id/sys_vendor` detecta hardware de fabricante Dell, garantizando portabilidad limpia en laptops HP, Lenovo u otras marcas.
 * **Ahorro de Energía GPU AMD (Condicional):** Los servicios y reglas udev de `amdgpu-powersave` se despliegan exclusivamente si se detecta una controladora VGA/3D de AMD vía `lspci`.
-* **Virtualización Nativa KVM/QEMU + `virt-manager` (Exclusivo `jorge-terciaria`):** Si `hostname` es `jorge-terciaria`, `instalar.sh` aprovisiona `qemu-kvm`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `virt-manager`, `gir1.2-spiceclientgtk-3.0`, `dnsmasq-base` y `ovmf`, añade al usuario a los grupos `kvm` y `libvirt`, configura el pool `default` de `libvirt` en `/home/vms` (con `/home/vms/iso`, `chmod 2775`, grupo `libvirt`) y fija `libvirtd.socket` y `virtlogd.socket` en modo bajo demanda (0 MB de RAM en reposo).
+* **Virtualización Nativa KVM/QEMU + `virt-manager` (Módulo opcional `setup/modules/kvm.sh`, `ENABLE_KVM=1`):** Aprovisiona `qemu-kvm`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `virt-manager`, `gir1.2-spiceclientgtk-3.0`, `dnsmasq-base` y `ovmf`, añade al usuario a los grupos `kvm` y `libvirt`, configura el pool `default` de `libvirt` en `/home/vms` (con `/home/vms/iso`, `chmod 2775`, grupo `libvirt`) y fija `libvirtd.socket` y `virtlogd.socket` en modo bajo demanda (0 MB de RAM en reposo).
 
 ### 6. Estabilidad del Kernel, Defensa Anti-Freeze (earlyoom) y Almacenamiento
 * **Defensa Activa contra Congelamientos y Swap Thrashing (`earlyoom`):**
@@ -101,15 +106,15 @@ Para dotar al sistema de clientes de comunicación y aplicaciones de escritorio 
 ### 9. Subsistema de Archivos, VFS y Desacoplamiento FUSE
 Para garantizar que el explorador de archivos y las operaciones de entrada/salida no sufran bloqueos síncronos ni congelamiento de la interfaz gráfica GTK:
 * **Instalación explícita de `fuse3` y Habilitación de FUSE Multi-usuario (`/etc/fuse.conf`):** Se aprovisiona explícitamente `fuse3` junto a `gvfs-fuse` y, una vez instalado, se activa de forma idempotente `user_allow_other` en `/etc/fuse.conf` para permitir el aislamiento seguro y desacoplamiento de permisos entre demonios VFS de usuario y el kernel.
+* **Stack Completo del Explorador Gráfico (Qt6 / Wayland):** Despliegue automatizado de `pcmanfm-qt` (explorador ligero nativo Qt6/Wayland sin demonios residentes) y `lxqt-archiver` (gestor de archivos comprimidos integrado).
+* **Capa de Abstracción VFS de Usuario:** Instalación de `gvfs`, `gvfs-backends` y `gvfs-fuse` para soporte de papelera, dispositivos MTP/USB y compatibilidad FUSE en diálogos de archivo GTK.
+* **Procesamiento Multimedia y Miniaturas:** Instalación de `ffmpeg` y `ffmpegthumbnailer` a nivel de sistema base (.deb) para garantizar enlace directo con los controladores Mesa (`radeonsi_dri.so`), aceleración por hardware VA-API y generación eficiente de vistas previas locales.
+* **Optimización Defensiva de Montajes GVFS (`dpkg-divert`):** Desactivación permanente de `AutoMount=true` en `/usr/share/gvfs/mounts/network.mount` y `wsdd.mount` protegida con `dpkg-divert` para erradicar emisiones síncronas de broadcast en red local y llamadas fallidas al demonio `wsdd`, resistiendo futuras actualizaciones de `apt`.
 
 ### 10. Purga de Repositorios de Terceros Obsoletos (HashiCorp / NodeSource)
 Para erradicar dependencias externas frágiles que degradan el tiempo de ejecución de `apt update` o provocan fallos por expiración de llaves GPG:
 * Se eliminaron todas las listas y llaves de HashiCorp y NodeSource en `/etc/apt/`.
 * Todo el stack de desarrollo (Node.js 22, pnpm, formatters y utilidades de infraestructura) se delega exclusivamente al motor hermético de Nix Flakes.
-* **Stack Completo del Explorador Gráfico (Qt6 / Wayland):** Despliegue automatizado de `pcmanfm-qt` (explorador ligero nativo Qt6/Wayland sin demonios residentes) y `lxqt-archiver` (gestor de archivos comprimidos integrado).
-* **Capa de Abstracción VFS de Usuario:** Instalación de `gvfs`, `gvfs-backends` y `gvfs-fuse` para soporte de papelera, dispositivos MTP/USB y compatibilidad FUSE en diálogos de archivo GTK.
-* **Procesamiento Multimedia y Miniaturas:** Instalación de `ffmpeg` y `ffmpegthumbnailer` a nivel de sistema base (.deb) para garantizar enlace directo con los controladores Mesa (`radeonsi_dri.so`), aceleración por hardware VA-API y generación eficiente de vistas previas locales.
-* **Optimización Defensiva de Montajes GVFS (`dpkg-divert`):** Desactivación permanente de `AutoMount=true` en `/usr/share/gvfs/mounts/network.mount` y `wsdd.mount` protegida con `dpkg-divert` para erradicar emisiones síncronas de broadcast en red local y llamadas fallidas al demonio `wsdd`, resistiendo futuras actualizaciones de `apt`.
 
 ### 11. Plataforma de Videojuegos y Soporte Multiarch (Steam y Mesa 32 bits)
 Para habilitar videojuegos nativos y de Windows (mediante la capa de compatibilidad Proton) con aceleración gráfica completa por hardware:

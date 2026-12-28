@@ -26,11 +26,8 @@ import sys
 import sqlite3
 import hashlib
 import subprocess
-import shutil
 
 SIOYEK_BIN = "/usr/bin/sioyek"
-if not os.path.isfile(SIOYEK_BIN):
-    SIOYEK_BIN = shutil.which("sioyek") or "/usr/bin/sioyek"
 
 
 def purge_db_records(file_paths):
@@ -110,6 +107,10 @@ def sanitize_on_change(file_paths):
 
 
 def main():
+    if not (os.path.isfile(SIOYEK_BIN) and os.access(SIOYEK_BIN, os.X_OK)):
+        sys.stderr.write(f"Error: Sioyek no está instalado en este equipo ({SIOYEK_BIN}).\n")
+        sys.exit(1)
+
     target_files = [arg for arg in sys.argv[1:] if not arg.startswith("-")]
 
     if target_files:
