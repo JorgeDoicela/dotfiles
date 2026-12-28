@@ -56,3 +56,15 @@ Para agregar o modificar un host:
 
 3. **Verificar Consistencia Multi-Host y Plan Nivel 1:**
    Ejecutar `nix flake check .` y `bash ./setup/instalar.sh --host <nombre-host> --dry-run` para validar la evaluación de todos los hosts y el plan de módulos antes de aplicar.
+
+---
+
+## 4. Checklist de Preguntas Previas (Nueva Máquina o Nuevo Usuario)
+
+Antes de crear un nuevo perfil en `hosts/` o adaptar el repositorio para otra persona, el agente **debe confirmar** con el usuario los siguientes puntos (sin asumir valores por defecto de hardware ni rol):
+
+1. **Propietario:** ¿Es un nuevo equipo dentro del inventario de Jorge (mantener `user.nix`) o una adaptación para un usuario nuevo (actualizar `user.nix`: `username`, `homeDirectory`, `defaultHost`, Git y `kbLayout`)?
+2. **Hostname y rol:** Nombre de red del equipo (ej. `jorge-cuarta`) y uso principal (oficina/ligera, desarrollo, gaming, virtualización).
+3. **Hardware y pantallas:** Resolución nativa (768p, 1080p, 1440p), cantidad de monitores y conectores (`hyprctl monitors`), laptop (batería/TLP) o escritorio, GPU (Intel, AMD, híbrida) y posibles quirks físicos (ej. márgenes `addreserved`).
+4. **Perfil de rendimiento (`mySystem.performanceProfile`):** `low` (Matte Solid sin blur/animaciones), `balanced` o `full`.
+5. **Módulos opcionales de Nivel 1 (`hosts/<host>/system.conf`):** Confirmar explícitamente cuáles activar (`1`) u omitir (`0`) entre `steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity` y `netsec`.
