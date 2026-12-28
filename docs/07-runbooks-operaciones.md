@@ -72,6 +72,16 @@ Tras la activación de Home Manager, `antigravity-app` ya queda instalada y actu
    ```
    *(El wrapper `~/.local/bin/zoom`, su lanzador `Zoom.desktop` y los enlaces `zoommtg://` ya quedan configurados automáticamente por Home Manager).*
 
+4. **Orca IDE (`orca.dev` — AppImage standalone en `/opt/orca-ide`, opcional):**
+   Al distribuirse como `.AppImage` externo desde `https://orca.dev` sin repositorio APT fijo, se despliega en `/opt/orca-ide/` (partición raíz `/` en SSD) para habilitar el atajo `Super + T` y su entrada en Rofi:
+   ```bash
+   sudo mkdir -p /opt/orca-ide
+   sudo mv ~/Descargas/orca-linux.AppImage /opt/orca-ide/orca-linux.AppImage
+   sudo chown -R root:root /opt/orca-ide && sudo chmod 0755 /opt/orca-ide/orca-linux.AppImage
+   sudo ln -sfn /opt/orca-ide/orca-linux.AppImage /usr/local/bin/orca-ide
+   ```
+   *(Opcionalmente extraer `orca-ide.png` con `--appimage-extract orca-ide.png` hacia `/usr/share/pixmaps/orca-ide.png` y crear `/usr/share/applications/orca-ide.desktop` apuntando a `/usr/local/bin/orca-ide %U`).*
+
 ---
 
 ## Runbook 2: Agregar una Nueva Laptop al Repositorio
