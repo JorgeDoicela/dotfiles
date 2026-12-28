@@ -2,8 +2,6 @@
 pkill -x rofi && exit
 
 SCRIPTS_DIR="$HOME/.config/hypr/scripts"
-keyconfDir="$HOME/.config/hypr"
-kb_hint_conf=("$keyconfDir/hyprland.conf" "$keyconfDir/keybindings.conf" "$keyconfDir/userprefs.conf")
 
 kb_cache="/tmp/keybinds_hint.rofi"
 
@@ -62,7 +60,7 @@ selected=$(echo -e "$output" | rofi -dmenu -p \
     -display-column-separator ":::" \
     -theme-str "$font_override" \
     -theme-str "$r_override" \
-    -theme "~/.config/rofi/config.rasi" | sed 's/.*\s*//')
+    -theme "$HOME/.config/rofi/config.rasi" | sed 's/.*\s*//')
 
 if [ -z "$selected" ]; then exit 0; fi
 
