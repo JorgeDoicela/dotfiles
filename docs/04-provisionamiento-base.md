@@ -34,14 +34,14 @@ El script está diseñado para ejecutarse múltiples veces de forma segura sin p
           if cmp -s "$src" "$dest"; then
               return 0
           fi
-          local backup_dir="/var/backups/dotfiles-nix$(dirname "$dest")"
+          local backup_dir="/var/backups/dotfiles$(dirname "$dest")"
           mkdir -p "$backup_dir"
           cp -a "$dest" "${backup_dir}/$(basename "$dest").bak.$(date +%Y%m%d_%H%M%S)"
       fi
       cp "$src" "$dest"
   }
   ```
-  Compara el archivo con `cmp -s` antes de copiar y guarda respaldos en `/var/backups/dotfiles-nix/` (evitando ensuciar `/etc/apt/*.d/` con archivos `.bak.*`).
+  Compara el archivo con `cmp -s` antes de copiar y guarda respaldos en `/var/backups/dotfiles/` (evitando ensuciar `/etc/apt/*.d/` con archivos `.bak.*`).
 
 ---
 

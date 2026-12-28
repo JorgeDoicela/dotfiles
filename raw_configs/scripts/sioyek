@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sioyek Robust Launcher & State Synchronizer (dotfiles-nix)
+Sioyek Robust Launcher & State Synchronizer (dotfiles)
 =========================================================
 Garantiza ejecución estable y previene fallos de segmentación (SIGSEGV / exit code 139)
 en Sioyek 2.0.0 causados por estados huérfanos en SQLite (~/.local/share/sioyek/).

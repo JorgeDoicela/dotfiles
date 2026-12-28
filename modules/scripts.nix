@@ -153,7 +153,7 @@
 
       if [ ! -x /usr/games/steam ]; then
           echo "Error: Steam no está instalado en este equipo (/usr/games/steam)." >&2
-          echo "Para instalarlo: sudo bash ~/dotfiles-nix/setup/instalar.sh --only steam" >&2
+          echo "Para instalarlo: sudo bash ~/dotfiles/setup/instalar.sh --only steam" >&2
           exit 1
       fi
 

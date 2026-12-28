@@ -171,7 +171,7 @@ safe_copy() {
             return 0
         fi
         local backup_dir
-        backup_dir="/var/backups/dotfiles-nix$(dirname "$dest")"
+        backup_dir="/var/backups/dotfiles$(dirname "$dest")"
         mkdir -p "$backup_dir"
         cp -a "$dest" "${backup_dir}/$(basename "$dest").bak.$(date +%Y%m%d_%H%M%S)"
     fi
@@ -451,4 +451,4 @@ done
 echo "=== APROVISIONAMIENTO NIVEL 1 COMPLETADO CON ÉXITO ==="
 echo "Ahora instala Nix y ejecuta Home Manager para restaurar el entorno de usuario:"
 echo "  1. sh <(curl -L https://install.determinate.systems/nix) install"
-echo "  2. cd ~/dotfiles-nix && ./switch"
+echo "  2. cd ~/dotfiles && ./switch"

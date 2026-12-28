@@ -1,9 +1,9 @@
 ---
 name: desktop-iac
-description: Guía operativa y flujos de trabajo para administrar este entorno Desktop IaC (Nix Flakes, Home Manager Standalone, perfiles de laptops y módulos). Activa esta skill al modificar configuraciones, agregar hosts o auditar consistencia en dotfiles-nix.
+description: Guía operativa y flujos de trabajo para administrar este entorno Desktop IaC (Nix Flakes, Home Manager Standalone, perfiles de laptops y módulos). Activa esta skill al modificar configuraciones, agregar hosts o auditar consistencia en dotfiles.
 ---
 
-# Habilidad Técnica: Operación de Desktop IaC (dotfiles-nix)
+# Habilidad Técnica: Operación de Desktop IaC (dotfiles)
 
 Esta skill proporciona las directrices y flujos de trabajo para modificar, depurar y expandir el sistema de gestión declarativa de las laptops de trabajo.
 

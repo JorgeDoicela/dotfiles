@@ -1,4 +1,4 @@
-# Directrices de Ingeniería y Comportamiento del Agente — dotfiles-nix
+# Directrices de Ingeniería y Comportamiento del Agente — dotfiles
 
 Este archivo define las reglas obligatorias de comportamiento, estándares de calidad y principios de ingeniería para cualquier agente que opere en este repositorio.
 
@@ -16,7 +16,7 @@ Este archivo define las reglas obligatorias de comportamiento, estándares de ca
 
 ---
 
-## 2. Estándares Técnicos del Ecosistema dotfiles-nix
+## 2. Estándares Técnicos del Ecosistema dotfiles
 
 * **Paradigma Desktop Infrastructure as Code (IaC):**
   * Todo cambio en el entorno de usuario debe ser declarativo y reproducible.

@@ -11,7 +11,7 @@ El objetivo es erradicar por completo el **desvío de configuración (*Configura
 
 ```mermaid
 graph TD
-    Repo[Repositorio Git ~/dotfiles-nix] -->|flake.nix & home.nix| NixFlake[Evaluación Nix Flakes]
+    Repo[Repositorio Git ~/dotfiles] -->|flake.nix & home.nix| NixFlake[Evaluación Nix Flakes]
     HostProfile[hosts/jorge-*] -->|mySystem & monitores| NixFlake
     NixFlake -->|home-manager switch| NixStore[/nix/store/... Inmutable/]
     NixStore -->|Symlinks de solo lectura| HomeDir[Entorno de Usuario ~]

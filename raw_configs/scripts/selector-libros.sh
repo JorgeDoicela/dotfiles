@@ -243,7 +243,7 @@ def main():
 
     theme_path = os.path.expanduser("~/.config/rofi/books.rasi")
     if not os.path.isfile(theme_path):
-        repo_theme = os.path.expanduser("~/dotfiles-nix/raw_configs/rofi/books.rasi")
+        repo_theme = os.path.expanduser("~/dotfiles/raw_configs/rofi/books.rasi")
         if os.path.isfile(repo_theme):
             theme_path = repo_theme
         else:

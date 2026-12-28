@@ -9,7 +9,7 @@ Configuración declarativa modular, ultralimpia y reproducible para Debian + Hyp
 ## 1. Arquitectura del Repositorio
 
 ```text
-dotfiles-nix/
+dotfiles/
 ├── flake.nix              # Entrada principal de Nix Flakes (Auto-descubrimiento dinámico de hosts)
 ├── flake.lock             # Bloqueo criptográfico inmutable de dependencias (Nixpkgs / Home Manager)
 ├── user.nix               # Identidad personal centralizada (usuario, Git, teclado — único archivo a adaptar)
@@ -132,8 +132,8 @@ Si utilizas este repositorio como base en tu propia máquina (Debian + Hyprland 
 
 2. Clona este repositorio y ejecuta el aprovisionamiento del sistema operativo:
    ```bash
-   DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles-nix}"
-   git clone https://github.com/JorgeDoicela/dotfiles-nix.git "$DOTFILES_DIR"
+   DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+   git clone https://github.com/JorgeDoicela/dotfiles.git "$DOTFILES_DIR"
    cd "$DOTFILES_DIR"
    sudo bash ./setup/instalar.sh
    ```
@@ -146,7 +146,7 @@ Si utilizas este repositorio como base en tu propia máquina (Debian + Hyprland 
 sh <(curl -L https://install.determinate.systems/nix) install
 
 # 2. Desplegar el entorno de usuario completo:
-cd ~/dotfiles-nix
+cd ~/dotfiles
 ./switch
 ```
 

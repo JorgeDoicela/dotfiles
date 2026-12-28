@@ -18,8 +18,8 @@ sudo sed -i 's/127.0.1.1.*/127.0.1.1\tjorge-secundaria/' /etc/hosts
 
 ### Paso 2: Clonar Repositorio y Aprovisionar Sistema Base
 ```bash
-DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles-nix}"
-git clone https://github.com/JorgeDoicela/dotfiles-nix.git "$DOTFILES_DIR"
+DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
+git clone https://github.com/JorgeDoicela/dotfiles.git "$DOTFILES_DIR"
 cd "$DOTFILES_DIR"
 sudo bash ./setup/instalar.sh
 ```
@@ -400,7 +400,7 @@ pnpm -v
 ### 2. Actualización de Canales en el Lockfile
 Actualiza el input de `nixpkgs` hacia el último commit del canal `nixos-unstable`:
 ```bash
-cd ~/dotfiles-nix
+cd ~/dotfiles
 nix flake update nixpkgs
 ```
 
@@ -435,7 +435,7 @@ git checkout flake.lock
 
 ## Runbook 8: Identidad Criptográfica en GitHub (SSH Signing) y OAuth Privado de Rclone
 
-Ninguna credencial, token ni llave privada se versiona en `dotfiles-nix`. Los siguientes procedimientos se ejecutan una sola vez en las plataformas externas y en el almacenamiento local mutable del usuario.
+Ninguna credencial, token ni llave privada se versiona en `dotfiles`. Los siguientes procedimientos se ejecutan una sola vez en las plataformas externas y en el almacenamiento local mutable del usuario.
 
 ### 1. Habilitar Insignia `Verified` en GitHub (Firma SSH de Commits)
 Git ya firma automáticamente los commits locales con `~/.ssh/id_ed25519_github` mediante [modules/shell.nix](../modules/shell.nix). Para que GitHub valide las firmas:
@@ -561,9 +561,9 @@ El script declarativo [ssh-ctl](../raw_configs/scripts/ssh-ctl) (enlazado en `~/
    tail -n 50 "$(ls -t ~/.cache/hyprland/hyprlandCrashReport*.txt | head -n 1)"
    sudo journalctl -u sddm -b --no-pager | tail -n 50
    ```
-3. Corregir la configuración en `~/dotfiles-nix`, reaplicar Home Manager y validar el Flake:
+3. Corregir la configuración en `~/dotfiles`, reaplicar Home Manager y validar el Flake:
    ```bash
-   cd ~/dotfiles-nix
+   cd ~/dotfiles
    ./switch && nix flake check .
    sudo systemctl reboot
    ```

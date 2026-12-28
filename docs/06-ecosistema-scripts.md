@@ -164,7 +164,7 @@ Para erradicar la causa raíz, `syncro-filters.txt` aplica las siguientes reglas
 
 * **Ubicación:** Generado por [modules/scripts.nix](../modules/scripts.nix) hacia `~/.local/bin/steam`.
 * **Propósito:** Automatiza la configuración del cliente Steam nativo de Debian en Wayland:
-  1. **Guard Defensivo Multi-Host:** Verifica `[ -x /usr/games/steam ]` al inicio; en equipos ligeros sin Steam instalado aborta con un mensaje claro indicando `sudo bash ~/dotfiles-nix/setup/instalar.sh --only steam`.
+  1. **Guard Defensivo Multi-Host:** Verifica `[ -x /usr/games/steam ]` al inicio; en equipos ligeros sin Steam instalado aborta con un mensaje claro indicando `sudo bash ~/dotfiles/setup/instalar.sh --only steam`.
   2. **Configuración de Idioma:** Asegura automáticamente el idioma español en `~/.steam/registry.vdf`.
   3. **Resolución Dinámica de Configuración:** Detecta dinámicamente la ubicación de `config.vdf` tanto en rutas estándar XDG (`~/.local/share/Steam/config/config.vdf`) como en rutas retrocompatibles de Valve (`~/.steam/root`, `~/.steam/debian-installation`).
   4. **Inyección Global de Proton 9.0:** Configura `SteamPlay = 1`, `EnableSteamDesktopPlay = 1` y asigna `CompatToolMapping` con `proton_9` para habilitar la ejecución de todos los juegos de Windows en Linux sin requerir configuración manual por juego.
