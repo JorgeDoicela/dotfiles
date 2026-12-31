@@ -1,4 +1,4 @@
-# 07 — Runbooks y Procedimientos Operativos (SOP)
+# 05.2 — Runbooks y Procedimientos Operativos (SOP)
 
 Este documento contiene los manuales de procedimiento estándar (*Standard Operating Procedures*) para la administración de las laptops.
 
@@ -25,6 +25,9 @@ sudo bash ./setup/instalar.sh
 ```
 *Este paso configura el núcleo base (repositorios, TLP, GRUB silencioso, SDDM, servicios GPU AMD) y los módulos opcionales declarados en `hosts/<hostname>/system.conf` (puedes inspeccionar el plan antes con `bash ./setup/instalar.sh --dry-run` o añadir módulos con `--with-<mod>` / `--only <mod>`).*
 
+> [!NOTE]
+> **Adaptación a otro usuario o cambio de `defaultHost`:** Si el repositorio se despliega con un usuario distinto o se desea cambiar el host predeterminado, editar únicamente [user.nix](../../user.nix) (`username`, `homeDirectory`, `defaultHost`, `gitName`, `gitEmail`, `gitSigningKey`, `gitSignCommits`, `kbLayout` y `kbOptions`) antes de ejecutar `./switch`. Si cambia el usuario Linux, ajustar también `AllowUsers` en [setup/etc/ssh-hardening.conf](../../setup/etc/ssh-hardening.conf).
+
 ### Paso 3: Instalar Nix (Determinate Systems Installer)
 Ejecuta el instalador oficial recomendado:
 ```bash
@@ -40,7 +43,7 @@ Desde la raíz del repositorio, ejecuta el wrapper unificado:
 *El script detectará automáticamente el hostname local, validará que exista en `hosts/` y ejecutará Home Manager (haciendo uso automático de `nix run` si el comando `home-manager` aún no está en el `PATH`).*
 
 ### Paso 5: Despliegue de Herramientas de Desarrollo y CLI Autónomas
-Tras la activación de Home Manager, `antigravity-app` ya queda instalada y actualizada automáticamente desde el repositorio APT configurado por `setup/instalar.sh`. Para los dos componentes standalone restantes:
+Tras la activación de Home Manager, `antigravity-app` queda instalada y actualizada desde el repositorio APT cuando el host habilita `ENABLE_ANTIGRAVITY=1` en `hosts/<hostname>/system.conf` (o mediante `sudo bash ./setup/instalar.sh --only antigravity`). Para los componentes standalone restantes:
 
 1. **Instalar Antigravity CLI (`agy`) en Nivel 1 (`/opt/agy/` sobre SSD):**
    ```bash
@@ -86,17 +89,23 @@ Tras la activación de Home Manager, `antigravity-app` ya queda instalada y actu
 
 ## Runbook 2: Agregar una Nueva Laptop al Repositorio
 
-Gracias al motor de **auto-descubrimiento dinámico** en [flake.nix](../flake.nix), añadir un nuevo host ya no requiere modificar el código del Flake:
+El motor de **auto-descubrimiento dinámico** en [flake.nix](../../flake.nix) registra automáticamente cualquier subdirectorio creado en `hosts/`, por lo que añadir un nuevo host no requiere modificar `flake.nix`:
 
-1. **Crear la estructura del host:**
+1. **Copiar la plantilla oficial [hosts/example](../../hosts/example):**
    ```bash
-   mkdir -p hosts/jorge-cuarta
+   cp -r hosts/example "hosts/<nuevo-host>"
    ```
-2. **Definir la configuración del host ([hosts/jorge-cuarta/default.nix](../hosts)):**
+   *(Reemplazar `<nuevo-host>` por el hostname exacto devuelto por `hostname`, por ejemplo `jorge-cuarta`).*
+
+2. **Ajustar la configuración del host en `hosts/<nuevo-host>/default.nix`** (basada en [hosts/example/default.nix](../../hosts/example/default.nix)):
    ```nix
-   { config, pkgs, ... }:
+   { ... }:
    {
      mySystem = {
+       # Perfil de rendimiento: "low" (sin blur/animaciones), "balanced" o "full"
+       performanceProfile = "low";
+
+       # Escala tipográfica (estándar 1080p: 11 / 24 / 13px; compacto 768p: 9 / 20 / 11px)
        fontSize = 11;
        cursorSize = 24;
        waybarFontSize = "13px";
@@ -104,36 +113,46 @@ Gracias al motor de **auto-descubrimiento dinámico** en [flake.nix](../flake.ni
        rofiWidth = "600px";
        rofiHeight = "350px";
        browserScale = "1";
+
+       # Estética de bordes en Hyprland (2 para 1080p+, 1 para 768p)
+       hyprBorderSize = 2;
+       hyprActiveBorder = "rgba(ffffffc6)";
      };
 
-     # Enlace declarativo de monitores
+     # Enlace declarativo de monitores (opcional: si se omite aplica fallback 1.0 automático)
      xdg.configFile."hypr/monitors.conf".source = ./monitors.conf;
    }
    ```
    *(Nota: Waybar se genera automáticamente a partir de la barra base declarativa en `mySystem.waybarConfig`. Si la máquina usa una sola pantalla estándar, no requiere configuraciones adicionales de barra).*
-3. **Crear `hosts/jorge-cuarta/monitors.conf` y `hosts/jorge-cuarta/system.conf`:**
-   Declara la geometría del panel en `monitors.conf` (si se omite, `modules/desktop.nix` aplica el fallback `monitor = , preferred, auto, 1`):
+
+3. **Ajustar `hosts/<nuevo-host>/monitors.conf` y `hosts/<nuevo-host>/system.conf`:**
+   Declara la geometría del panel en `monitors.conf` a escala nativa `1` (si se omite, `modules/desktop.nix` aplica el fallback `monitor = , preferred, auto, 1`):
    ```ini
    monitor = eDP-1, preferred, auto, 1
    monitor = , preferred, auto, 1
    ```
-   Y declara las capacidades opcionales de Nivel 1 en `hosts/jorge-cuarta/system.conf` (en equipos de pocos recursos basta omitirlo o dejar los módulos en `0`):
+   Y declara las 8 capacidades opcionales de Nivel 1 en `hosts/<nuevo-host>/system.conf` (basado en [hosts/example/system.conf](../../hosts/example/system.conf); en equipos de pocos recursos basta omitir el archivo o mantener los módulos en `0`):
    ```bash
-   ENABLE_STEAM=0
-   ENABLE_WINE=0
-   ENABLE_KVM=0
-   ENABLE_DOCKER=0
-   ENABLE_DOTNET=0
-   ENABLE_PSEINT=0
-   ENABLE_ANTIGRAVITY=0
+   ENABLE_STEAM=0        # Steam + soporte multiarch i386
+   ENABLE_WINE=0         # Wine + winetricks
+   ENABLE_KVM=0          # KVM/QEMU + libvirt + virt-manager
+   ENABLE_DOCKER=0       # Docker Engine + docker-compose-plugin
+   ENABLE_DOTNET=0       # .NET SDK
+   ENABLE_PSEINT=0       # PSeInt
+   ENABLE_ANTIGRAVITY=0  # Repositorio APT antigravity-app
+   ENABLE_NETSEC=0       # wireshark, tshark, adb
    ```
-4. **Verificar que el Flake detecte el host y valide con éxito:**
+   *(Si el nuevo equipo será el host por defecto del usuario, actualizar también `defaultHost` en [user.nix](../../user.nix)).*
+
+4. **Verificar que el Flake detecte el host y valide sin errores:**
    ```bash
-   git add hosts/jorge-cuarta
+   git add "hosts/<nuevo-host>"
    nix flake check .
    ```
+
 5. **Aplicar en la nueva máquina:**
    ```bash
+   sudo bash ./setup/instalar.sh
    ./switch
    ```
 
@@ -174,9 +193,9 @@ sequenceDiagram
    ./switch
    ```
    > [!IMPORTANT]
-   > Si los commits descargados modifican archivos de **Nivel 1** (`setup/instalar.sh`, `setup/etc/*`, SSH, UFW, TLP, GRUB/SDDM o repositorios APT), ejecutar también el provisionamiento idempotente antes o después de `./switch`:
+   > Si los commits descargados modifican archivos de **Nivel 1** (`setup/instalar.sh`, `setup/modules/*.sh`, `setup/etc/*`, `hosts/<host>/system.conf`, SSH, UFW, TLP, GRUB/SDDM o repositorios APT), ejecutar también el provisionamiento idempotente antes o después de `./switch`:
    > ```bash
-   > sudo ./setup/instalar.sh
+   > sudo bash ./setup/instalar.sh
    > ```
    *Home Manager recargará automáticamente los servicios de usuario de systemd (como `rclone-gdrive.service`). Para verificar el estado:*
    ```bash
@@ -217,7 +236,7 @@ Este runbook detalla el procedimiento para enlazar una laptop secundaria o nuevo
 
 ### 1. Modelo de Redundancia y Aislamiento Dual
 * **Capa Activa (Sincronización en Caliente):**
-  * **Linux:** Sincronización continua y bidireccional mediante `syncro` (Rclone Bisync). Excluye estrictamente `.git/**` mediante [syncro-filters.txt](../raw_configs/rclone/syncro-filters.txt).
+  * **Linux:** Sincronización continua y bidireccional mediante `syncro` (Rclone Bisync). Excluye estrictamente `.git/**` mediante [syncro-filters.txt](../../raw_configs/rclone/syncro-filters.txt).
   * **Windows:** Sincronización mediante Google Drive for Desktop operando directamente sobre la unidad virtual `G:\` sin intermediarios.
   * **Android:** Sincronización bidireccional mediante FolderSync con exclusión de `.obsidian/workspace*.json` y `.git/**`.
 * **Capa Histórica (GitHub Privado):** Respaldo versionado bajo demanda de hitos de estudio o notas consolidadas en `git@github.com:JorgeDoicela/vida_de_jorge.git`.
@@ -231,7 +250,7 @@ Ejecuta estos pasos una sola vez en cualquier laptop secundaria una vez que `syn
 
 #### Paso 1: Navegar a la bóveda local
 ```bash
-cd "/home/jorge/Documentos/Vida de Jorge"
+cd "$HOME/Documentos/Vida de Jorge"
 ```
 
 #### Paso 2: Inicializar el repositorio y registrar el remoto oficial
@@ -271,7 +290,7 @@ nada para hacer commit, el árbol de trabajo está limpio
 
 ### 3. Procedimiento de Vinculación en Windows (Google Drive Desktop Directo)
 
-En estaciones de trabajo Windows, Google Drive for Desktop opera sobre la unidad virtual `G:`. Se opera de forma directa y nativa sobre dicha unidad sin requerir duplicación de almacenamiento ni enlaces intermedios.
+En estaciones de trabajo Windows, Google Drive for Desktop opera sobre una unidad virtual (por ejemplo `G:`). Se opera de forma directa y nativa sobre dicha unidad sin requerir duplicación de almacenamiento ni enlaces intermedios. Las rutas mostradas a continuación corresponden a un ejemplo del entorno Windows del usuario; ajustar la letra de unidad y el nombre de la carpeta si difieren.
 
 #### Paso 1: Verificar disponibilidad sin conexión en Google Drive
 1. En las preferencias de Google Drive para ordenadores, asegurar el modo **Transmitir archivos (Stream files)** (asigna la unidad `G:`).
@@ -341,13 +360,13 @@ En la pestaña **Filtros** del par de carpetas, añadir las reglas para evitar c
 ---
 
 ### 5. Flujo Operativo Posterior
-Cualquiera de tus equipos vinculados (Linux o Windows) tiene potestad para sincronizar o respaldar:
+Cualquier equipo vinculado (Linux o Windows) puede sincronizar o respaldar la bóveda:
 
 * **Para consolidar un respaldo hacia GitHub (Manual / Bajo Demanda):**
   ```bash
   # En Linux:
-  cd "/home/jorge/Documentos/Vida de Jorge"
-  # En Windows (PowerShell):
+  cd "$HOME/Documentos/Vida de Jorge"
+  # En Windows (PowerShell — ruta de ejemplo del entorno Windows del usuario):
   # cd "G:\Mi unidad\Documents\Vida de Jorge"
 
   git add .
@@ -410,7 +429,7 @@ pnpm -v
 ### 2. Actualización de Canales en el Lockfile
 Actualiza el input de `nixpkgs` hacia el último commit del canal `nixos-unstable`:
 ```bash
-cd ~/dotfiles
+cd "${DOTFILES_DIR:-$HOME/dotfiles}"
 nix flake update nixpkgs
 ```
 
@@ -437,7 +456,7 @@ Si una actualización introduce regresiones inesperadas en alguna herramienta:
 # Restaurar el lockfile anterior en Git:
 git checkout flake.lock
 
-# O volver a la generación anterior de Home Manager en segundos:
+# O volver a una generación anterior de Home Manager:
 ~/.local/state/nix/profiles/home-manager-*-link/activate
 ```
 
@@ -448,7 +467,7 @@ git checkout flake.lock
 Ninguna credencial, token ni llave privada se versiona en `dotfiles`. Los siguientes procedimientos se ejecutan una sola vez en las plataformas externas y en el almacenamiento local mutable del usuario.
 
 ### 1. Habilitar Insignia `Verified` en GitHub (Firma SSH de Commits)
-Git ya firma automáticamente los commits locales con `~/.ssh/id_ed25519_github` mediante [modules/shell.nix](../modules/shell.nix). Para que GitHub valide las firmas:
+Git ya firma automáticamente los commits locales con `~/.ssh/id_ed25519_github` mediante [modules/shell.nix](../../modules/shell.nix). Para que GitHub valide las firmas:
 1. Imprimir la llave pública local:
    ```bash
    cat ~/.ssh/id_ed25519_github.pub
@@ -476,7 +495,7 @@ Evita el retiro del `client_id` compartido de `rclone` en 2026 y elimina el *rat
 Para replicar **e-Sword 12.2.0** de forma limpia y estable en cualquiera de tus máquinas Linux con Hyprland:
 
 ### 1. Crear un Prefix `win32` Virgen (Sin Overrides Legacy)
-No instalar DLLs antiguas de Windows 2000/XP vía `winetricks` (`riched20`, `msxml3`), ya que las implementaciones internas de Wine 10.0 son superiores y evitan bloqueos COM:
+No instalar DLLs antiguas de Windows 2000/XP vía `winetricks` (`riched20`, `msxml3`), ya que las implementaciones internas de Wine 10.0 evitan bloqueos COM:
 ```bash
 WINEPREFIX="$HOME/.wine-esword" WINEARCH=win32 wineboot --init
 WINEPREFIX="$HOME/.wine-esword" wineserver -w
@@ -490,7 +509,7 @@ update-desktop-database ~/.local/share/applications
 ```
 
 ### 3. Ejecución en Wayland Nativo y Reglas Operativas
-* Lanzar siempre mediante `~/.local/bin/esword` (o desde Rofi `Super + Space -> e-Sword`). El wrapper purga `DISPLAY` (`env -u DISPLAY`) para forzar el driver nativo **`winewayland.drv`** (`xwayland=False`), erradicando el bucle XWayland (`recvmsg EAGAIN`) que congela la pantalla de carga.
+* Lanzar siempre mediante `~/.local/bin/esword` (o desde Rofi `Super + Space -> e-Sword`). El wrapper purga `DISPLAY` (`env -u DISPLAY`) para forzar el driver nativo **`winewayland.drv`** (`xwayland=False`), evitando el bucle XWayland (`recvmsg EAGAIN`) que congela la pantalla de carga.
 * **Tema visual:** Mantener el tema por defecto de e-Sword (evitar cambiar skins `.cjstyles` bajo Wine, ya que pueden bloquear los controles ActiveX).
 * **Cierre de emergencia:** Si alguna instancia queda retenida, terminar el servidor del prefix aislado sin afectar otros programas:
   ```bash
@@ -511,7 +530,7 @@ No mezclar múltiples aplicaciones en el prefix genérico `~/.wine` para evitar 
    WINEPREFIX="$HOME/.wine-<app>" winetricks dxvk
    ```
 3. **Priorizar Wayland nativo:** Probar primero con `env -u DISPLAY WINEPREFIX="$HOME/.wine-<app>" wine ...` (`winewayland.drv`). Si una aplicación presenta fallos gráficos bajo Wayland, omitir `env -u DISPLAY` para delegar a XWayland.
-4. **Higiene de lanzadores:** Eliminar accesos directos redundantes generados por Wine en `~/.local/share/applications/wine/` y, para aplicaciones recurrentes, declarar su wrapper (*Raise or Launch*) y lanzador `.desktop` en [modules/scripts.nix](../modules/scripts.nix).
+4. **Higiene de lanzadores:** Eliminar accesos directos redundantes generados por Wine en `~/.local/share/applications/wine/` y, para aplicaciones recurrentes, declarar su wrapper (*Raise or Launch*) y lanzador `.desktop` en [modules/scripts.nix](../../modules/scripts.nix).
 5. **Criterio de escalado (sin parches):** Para juegos utilizar Steam + Proton; para software Windows con drivers de kernel o dependencias altamente acopladas al SO, utilizar una máquina virtual en KVM/QEMU + `virt-manager` (Runbook 11) en lugar de forzar workarounds en Wine.
 
 ---
@@ -522,7 +541,7 @@ Este procedimiento documenta la operación del servidor SSH endurecido, el firew
 
 ### 1. Política de Seguridad SSH y Firewall (`setup/etc/ssh-hardening.conf` + `ufw`)
 
-El aprovisionamiento base ([setup/instalar.sh](../setup/instalar.sh)) instala `openssh-server` y `ufw`, despliega [ssh-hardening.conf](../setup/etc/ssh-hardening.conf) en `/etc/ssh/sshd_config.d/99-hardening.conf`, valida la sintaxis con `sshd -t` y habilita `ssh.service` al arranque.
+El aprovisionamiento base ([setup/instalar.sh](../../setup/instalar.sh)) instala `openssh-server` y `ufw`, despliega [ssh-hardening.conf](../../setup/etc/ssh-hardening.conf) en `/etc/ssh/sshd_config.d/99-hardening.conf`, valida la sintaxis con `sshd -t` y habilita `ssh.service` al arranque.
 
 | Contexto de Origen | Directiva `sshd` Efectiva | Regla `ufw` (`22/tcp`) | Comportamiento |
 | :--- | :--- | :--- | :--- |
@@ -548,7 +567,7 @@ flowchart TD
 
 ### 2. Operación Diaria con `ssh-ctl`
 
-El script declarativo [ssh-ctl](../raw_configs/scripts/ssh-ctl) (enlazado en `~/.local/bin/ssh-ctl`) permite gestionar `ssh.service` sin memorizar comandos largos ni deshabilitar la vía de rescate tras reinicio:
+El script declarativo [ssh-ctl](../../raw_configs/scripts/ssh-ctl) (enlazado en `~/.local/bin/ssh-ctl`) permite gestionar `ssh.service` sin memorizar comandos largos ni deshabilitar la vía de rescate tras reinicio:
 
 | Comando | Acción sobre `ssh.service` | Estado tras reinicio | Caso de uso |
 | :--- | :--- | :--- | :--- |
@@ -571,9 +590,9 @@ El script declarativo [ssh-ctl](../raw_configs/scripts/ssh-ctl) (enlazado en `~/
    tail -n 50 "$(ls -t ~/.cache/hyprland/hyprlandCrashReport*.txt | head -n 1)"
    sudo journalctl -u sddm -b --no-pager | tail -n 50
    ```
-3. Corregir la configuración en `~/dotfiles`, reaplicar Home Manager y validar el Flake:
+3. Corregir la configuración en el repositorio de dotfiles, reaplicar Home Manager y validar el Flake:
    ```bash
-   cd ~/dotfiles
+   cd "${DOTFILES_DIR:-$HOME/dotfiles}"
    ./switch && nix flake check .
    sudo systemctl reboot
    ```
@@ -600,25 +619,42 @@ sudo ufw status numbered
 
 ---
 
-## Runbook 11: Virtualización Nativa KVM/QEMU + `virt-manager` (Exclusivo `jorge-terciaria`)
+## Runbook 11: Virtualización Nativa KVM/QEMU + `virt-manager`
 
-Este procedimiento documenta la operación del hipervisor nativo KVM/QEMU + `libvirt` + `virt-manager` desplegado exclusivamente en `jorge-terciaria` por [setup/instalar.sh](../setup/instalar.sh) (sección `# 9.2`).
+Este procedimiento documenta el despliegue y la operación del hipervisor nativo KVM/QEMU + `libvirt` + `virt-manager` gestionado por el módulo opcional de Nivel 1 [setup/modules/kvm.sh](../../setup/modules/kvm.sh).
 
-### 1. Arquitectura y Decisiones de Diseño
+### 1. Activación del Módulo en Cualquier Host
+
+El módulo `kvm` es activable de forma declarativa o puntual en cualquier host con soporte de virtualización por hardware (Intel VT-x / AMD-V):
+
+* **Declarativa (persistente por host):** declarar `ENABLE_KVM=1` en `hosts/<host>/system.conf` y ejecutar:
+  ```bash
+  sudo bash ./setup/instalar.sh
+  ```
+* **Puntual vía CLI (sin modificar `system.conf`):**
+  ```bash
+  # Instalar únicamente el módulo KVM sin reprovisionar el núcleo base:
+  sudo bash ./setup/instalar.sh --only kvm
+
+  # O incluir KVM durante un aprovisionamiento completo:
+  sudo bash ./setup/instalar.sh --with-kvm
+  ```
+
+### 2. Arquitectura y Decisiones de Diseño
 
 | Componente | Configuración Aplicada | Motivo Técnico |
 | :--- | :--- | :--- |
-| **Paquetes Nivel 1** | `qemu-kvm`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `virt-manager`, `gir1.2-spiceclientgtk-3.0`, `dnsmasq-base`, `ovmf` | Virtualización por hardware Intel VT-x (`/dev/kvm`), consola SPICE y firmware UEFI (`OVMF_CODE_4M.fd`). |
+| **Paquetes Nivel 1** | `qemu-kvm`, `qemu-utils`, `libvirt-daemon-system`, `libvirt-clients`, `virt-manager`, `gir1.2-spiceclientgtk-3.0`, `dnsmasq-base`, `ovmf` | Virtualización por hardware Intel VT-x / AMD-V (`/dev/kvm`), consola SPICE y firmware UEFI (`OVMF_CODE_4M.fd`). |
 | **Activación bajo demanda** | `libvirtd.socket` y `virtlogd.socket` en `enabled`; `libvirtd.service` y `virtlogd.service` en `disabled` | 0 MB de RAM y 0 procesos residentes en reposo; los demonios solo arrancan al abrir `virt-manager` o invocar `virsh`. |
 | **Almacenamiento (HDD)** | Pool `default` en `/home/vms` e imágenes en `/home/vms/iso` (`root:libvirt`, `chmod 2775`) | Evita saturar la partición raíz `/` en SSD y permite que `libvirt-qemu` atraviese `/home/vms` sin relajar permisos del directorio personal. |
-| **Permisos de usuario** | `jorge` en grupos `kvm` y `libvirt` | Operación completa de `virt-manager` y `virsh` (`qemu:///system`) sin `sudo` tras reiniciar sesión. |
+| **Permisos de usuario** | `$CURRENT_USER` (ej. `jorge`) en grupos `kvm` y `libvirt` | Operación completa de `virt-manager` y `virsh` (`qemu:///system`) sin `sudo` tras reiniciar sesión. |
 | **Red NAT `default` vs UFW** | Red `default` (`virbr0`, `192.168.122.0/24`) con `autostart`; cadenas `LIBVIRT_INP`/`LIBVIRT_FWI`/`LIBVIRT_FWO` insertadas antes de `ufw-*` | Provee DHCP, DNS y salida a internet a las VMs sin modificar `DEFAULT_FORWARD_POLICY="DROP"` en `/etc/default/ufw` ni abrir puertos en LAN/WAN. |
 
-### 2. Flujo Operativo (Imágenes ISO, Snapshots y SSH)
+### 3. Flujo Operativo (Imágenes ISO, Snapshots y SSH)
 
 1. **Guardar imágenes ISO** en `/home/vms/iso/` (por ejemplo Debian netinst, Ubuntu Server, Alpine, Arch o Kali).
 2. **Abrir `virt-manager`** (crea discos `.qcow2` automáticamente en `/home/vms`).
-3. **Asignación recomendada en `jorge-terciaria` (7.7 GiB RAM):**
+3. **Asignación de referencia en equipos con 8 GiB de RAM (ej. `jorge-terciaria`, 7.7 GiB utilizables):**
    * 1 VM Linux servidor/CLI (Debian/Ubuntu Server/Alpine): 1–2 vCPU, 1024–2048 MB RAM, 15–20 GB disco `qcow2`.
    * 2 VMs simultáneas para laboratorios de red/firewall: 1 vCPU y 512–1024 MB RAM cada una.
 4. **Snapshots instantáneos** antes de modificar firewalls, servicios o configuraciones del sistema:
@@ -638,7 +674,7 @@ Este procedimiento documenta la operación del hipervisor nativo KVM/QEMU + `lib
    ssh usuario@192.168.122.<IP>
    ```
 
-### 3. Comandos de Verificación y Auditoría
+### 4. Comandos de Verificación y Auditoría
 
 ```bash
 # Confirmar socket activation (0 MB en reposo)
@@ -649,7 +685,7 @@ virsh -c qemu:///system pool-dumpxml default | grep -oP '(?<=<path>).*(?=</path>
 virsh -c qemu:///system net-list --all
 
 # Verificar membresía de grupos y permisos de /home/vms
-id -Gn jorge
+id -Gn "$USER"
 namei -l /home/vms/iso
 ```
 

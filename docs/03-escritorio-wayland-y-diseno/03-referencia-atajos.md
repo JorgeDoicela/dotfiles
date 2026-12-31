@@ -1,8 +1,8 @@
-# 08 — Catálogo de Referencia de Atajos de Teclado (Hyprland)
+# 03.3 — Catálogo de Referencia de Atajos de Teclado (Hyprland)
 
-Este catálogo resume todos los atajos de teclado configurados en [raw_configs/hypr/keybindings.conf](../raw_configs/hypr/keybindings.conf).
+Este catálogo resume todos los atajos de teclado configurados en [raw_configs/hypr/keybindings.conf](../../raw_configs/hypr/keybindings.conf) y el selector de ventanas gestionado por Hyprshell en [raw_configs/hyprshell/config.toml](../../raw_configs/hyprshell/config.toml).
 
-> **Nota:** La tecla `Super` (`$mainMod`) corresponde tanto a la tecla Windows / Meta izquierda como a **`Ctrl` derecho** (`kb_options = ctrl:swap_rwin_rctl` en [userprefs.conf](../raw_configs/hypr/userprefs.conf)), permitiendo accionar todos los atajos `$mainMod` con ambas manos sin afectar `Ctrl` izquierdo ni `AltGr`.
+> **Nota sobre `Super` (`$mainMod`):** La tecla `Super` corresponde tanto a la tecla Windows / Meta izquierda como a **`Right Ctrl`**, remapeado a `Super_R` mediante `kbOptions = "ctrl:swap_rwin_rctl"` en [user.nix](../../user.nix) (inyectado en [raw_configs/hypr/userprefs.conf](../../raw_configs/hypr/userprefs.conf) por [modules/desktop.nix](../../modules/desktop.nix)). Esto permite accionar todos los atajos `$mainMod` con ambas manos sin afectar `Ctrl` izquierdo ni `AltGr`.
 
 ---
 
@@ -22,7 +22,7 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | `Ctrl + Shift + Esc` | Monitor del sistema interactivo (Btop) |
 | `Super + Space` | Lanzador de aplicaciones (Rofi Drun) |
 | `Super + Tab` | Selector de ventanas abiertas (Rofi Window) |
-| `Alt + Tab` | Selector visual de ventanas estilo macOS/Windows (**Hyprshell**) |
+| `Alt + Tab` | Selector visual de ventanas gestionado por **Hyprshell** ([raw_configs/hyprshell/config.toml](../../raw_configs/hyprshell/config.toml), `windows.switch`) |
 | `Super + V` | Historial del portapapeles (Cliphist + Rofi) |
 | `Super + Shift + V` | Limpiar historial del portapapeles |
 | `Super + ,` | Selector interactivo de emojis con Rofi |
@@ -40,6 +40,8 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | `Super + F` | Alternar pantalla completa (*Fullscreen*) |
 | `Super + Shift + F` | Fijar ventana activa en todos los espacios (*Pin*) |
 | `Super + G` | Alternar agrupación de ventanas (*Togglegroup*) |
+| `Super + Ctrl + H` | Navegar al grupo activo anterior (`changegroupactive b`) |
+| `Super + Ctrl + L` | Navegar al grupo activo siguiente (`changegroupactive f`) |
 | `Super + J` | Alternar división de mosaico (*Togglesplit*) |
 | `Super + Flechas` | Cambiar foco entre ventanas (Izquierda, Derecha, Arriba, Abajo) |
 | `Super + Shift + Flechas` | Redimensionar ventana activa |
@@ -73,6 +75,7 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | `Super + Shift + N` | Activar / Desactivar filtro de luz azul (Wlsunset) |
 | `Super + Shift + B` | Ocultar / Mostrar barra superior Waybar |
 | `Super + N` | Abrir / Cerrar centro de notificaciones (SwayNC) |
+| `Super + K` | Alternar distribución de teclado (`keyboardswitch.sh`) |
 | `Super + Ctrl + Alt + G` | Forzar **Modo Rendimiento GPU AMD** |
 | `Super + Ctrl + Alt + P` | Forzar **Modo Bajo Consumo GPU AMD** |
 
@@ -83,10 +86,10 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | Atajo | Modo de Captura | Destino |
 | :--- | :--- | :--- |
 | `Print` | Selección de área | Abre editor y anotador interactivo **Swappy** |
-| `Super + Shift + S` | Selección de área | **Copia ultrarrápida al portapapeles** (sin GUI) |
-| `Ctrl + Print` | Selección de área | Guarda archivo PNG directamente en disco |
+| `Super + Shift + S` | Selección de área | Copia directa al portapapeles (sin GUI) |
+| `Ctrl + Print` | Selección de área | Guarda archivo PNG en disco y copia al portapapeles |
 | `Super + Print` | Ventana activa | Copia directa al portapapeles |
-| `Super + Shift + Print` | Pantalla completa | Guarda archivo PNG en disco |
+| `Super + Shift + Print` | Pantalla completa | Guarda archivo PNG en disco y copia al portapapeles |
 | `Super + Shift + P` | Selector de color en pantalla | Copia código HEX al portapapeles |
 
 ---
@@ -103,7 +106,9 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | `XF86MonBrightnessDown` | Bajar brillo de pantalla con OSD |
 | `XF86AudioPlay` / `Pause` | Reproducir / Pausar medios (Playerctl) |
 | `XF86AudioNext` / `Prev` | Siguiente / Anterior pista |
-| `Caps_Lock` / `Num_Lock` | Indicador visual de estado de bloqueo en pantalla |
+| `Caps_Lock` | Indicador OSD de bloqueo de mayúsculas (`swayosd-client --caps-lock`) |
+| `Num_Lock` | Indicador OSD de bloqueo numérico (`swayosd-client --num-lock`) |
+| `Scroll_Lock` | Indicador OSD de bloqueo de desplazamiento (`swayosd-client --scroll-lock`) |
 
 ---
 
@@ -114,10 +119,22 @@ Este catálogo resume todos los atajos de teclado configurados en [raw_configs/h
 | `Super + [1..9, 0]` | Ir al espacio de trabajo correspondiente (1 al 10) |
 | `Super + Shift + [1..9, 0]` | Mover ventana activa al espacio seleccionado |
 | `Super + Ctrl + [1..9, 0]` | Mover ventana al espacio en silencio (*Silent*) |
-| `Super + Ctrl + Flecha Der/Izq` | Ir al espacio siguiente / anterior |
-| `Super + Ctrl + Flecha Abajo` | Ir al espacio vacío más cercano |
+| `Super + Ctrl + Flecha Der / Izq` | Ir al espacio siguiente / anterior (`workspace r+1` / `r-1`) |
+| `Super + Ctrl + Alt + Flecha Der / Izq` | Mover ventana activa al espacio siguiente / anterior (`movetoworkspace r+1` / `r-1`) |
+| `Super + Rueda Ratón (Abajo / Arriba)` | Recorrer espacios de trabajo existentes (`workspace e+1` / `e-1`) |
+| `Super + Ctrl + Flecha Abajo` | Ir al espacio vacío más cercano (`workspace empty`) |
 | `Super + Minus (-)` | Alternar espacio de trabajo especial (*Scratchpad*) |
-| `Super + Shift + Minus (-)` | Enviar ventana activa al scratchpad |
-| `Super + Shift + L` | Bloquear pantalla de inmediato (**Hyprlock**) |
+| `Super + Shift + Minus (-)` | Mover ventana activa al scratchpad (`movetoworkspace special`) |
+| `Super + Alt + Minus (-)` | Mover ventana activa al scratchpad en silencio (`movetoworkspacesilent special`) |
+| `Super + Shift + L` | Bloquear pantalla (**Hyprlock**) |
 | `Ctrl + Alt + Del` | Menú interactivo de apagado / reinicio (**Wlogout**) |
 | `Super + Delete` | Salir de la sesión gráfica de Hyprland |
+
+---
+
+## 8. Atajos de Aplicaciones Especializadas
+
+Para la referencia de atajos internos de herramientas de desarrollo, terminal y lectura técnica, consultar los documentos dedicados:
+
+* **Neovim:** [04.1 Entorno Neovim](../04-desarrollo-shell-y-cli/01-entorno-neovim.md)
+* **Sioyek y Tmux:** [04.2 Entorno Shell, CLI y DevSecOps](../04-desarrollo-shell-y-cli/02-entorno-shell-cli-y-devsecops.md)

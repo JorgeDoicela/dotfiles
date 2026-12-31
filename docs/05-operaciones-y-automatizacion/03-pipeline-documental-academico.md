@@ -1,4 +1,4 @@
-# 09 — Pipeline Documental Académico y Asistencia por IA
+# 05.3 — Pipeline Documental Académico y Asistencia por IA
 
 Este documento detalla la arquitectura de generación de tareas, el modelo bicanal de producción documental y la integración del kit `rubric-driven` para la carrera de **Ingeniería en Inteligencia Artificial y Ciberseguridad** en la **Universidad Bolivariana del Ecuador (UBE)**.
 
@@ -31,7 +31,7 @@ flowchart TD
 
     Agente -->|Cátedra Técnica / Código / Fórmulas| Canal2[Canal 2: Typst]
     Canal2 --> TypstComp[typst compile]
-    TypstComp --> OutTypst[Entregable Técnico: .pdf instantáneo]
+    TypstComp --> OutTypst[Entregable Técnico: .pdf]
 ```
 
 ### Canal 1: Ofimática Formal (`rubric-driven` + `python-docx`)
@@ -39,14 +39,14 @@ flowchart TD
 * **Componentes:**
   * Motor: Scripts Python que importan `_plantillas/apa_docx.py`.
   * Conversor a PDF: `LibreOffice` ejecutado en modo silencioso (`soffice --headless`) mediante `_plantillas/tareas.py pdf <carpeta>`.
-  * Integración en dotfiles: Declarado en [modules/apps.nix](../modules/apps.nix) con entradas de escritorio ocultas (`NoDisplay=true`) para operar exclusivamente como backend desatendido.
+  * Integración en dotfiles: Declarado en [modules/apps.nix](../../modules/apps.nix) con entradas de escritorio ocultas (`NoDisplay=true`) para operar exclusivamente como backend desatendido.
 
 ### Canal 2: Tipografía Científica (`Typst`)
 * **Uso:** Asignaturas técnicas de ingeniería (*Representación del Conocimiento, Análisis de Problemas/Algoritmos, Redes, Sistemas Operativos, Programación Estructurada*).
 * **Componentes:**
-  * Motor: Binario declarativo `typst` gestionado por Nix Flakes en [modules/apps.nix](../modules/apps.nix).
+  * Motor: Binario declarativo `typst` gestionado por Nix Flakes en [modules/apps.nix](../../modules/apps.nix).
   * Plantilla: `plantilla_ingenieria.typ` con portada formal de la UBE, resaltado de código en C/Python/Bash, fórmulas matemáticas y tabla de contenidos.
-  * Ventaja: Compilación sub-segundo (menor a 30 ms) sin el peso ni la fragilidad de LaTeX.
+  * Rendimiento: Compilación en menos de 30 ms sin dependencias de distribución LaTeX.
 
 ---
 
@@ -71,16 +71,16 @@ Para automatizar la resolución asistida, se estructuró la carpeta `.agents` co
 
 ## 4. Almacenamiento y Sincronización Declarativa (`syncro`)
 
-La gestión física de carpetas académicas sigue una separación limpia:
+La gestión física de carpetas académicas se divide en dos directorios con responsabilidades diferenciadas:
 
-1. **Kit de Automatización:** `/home/jorge/Escritorio/Proyectos/rubric-driven`
+1. **Kit de Automatización:** `$HOME/Escritorio/Proyectos/rubric-driven`
    * Repositorio Git donde residen las herramientas, plantillas y carpetas locales de tareas (`materias/`).
-   * La carpeta `materias/` permanece ignorada en `.gitignore` para garantizar rastro cero en repositorios públicos.
-2. **Carpeta de Entrega Universitaria:** `/home/jorge/Escritorio/UBE`
+   * La carpeta `materias/` permanece ignorada en `.gitignore` para evitar el versionado de entregables en repositorios públicos.
+2. **Carpeta de Entrega Universitaria:** `$HOME/UBE`
    * Directorio local para almacenamiento de entregables, enunciados consolidados y material oficial de la UBE.
 3. **Respaldo Bidireccional en la Nube:**
-   * Configurado en [raw_configs/rclone/syncro-targets.conf](../raw_configs/rclone/syncro-targets.conf):
+   * Configurado en [raw_configs/rclone/syncro-targets.conf](../../raw_configs/rclone/syncro-targets.conf):
      ```text
-     ube|gdrive:Academico/UBE|$HOME/Escritorio/UBE
+     ube|gdrive:UBE|$HOME/UBE
      ```
-   * Protegido en [raw_configs/rclone/syncro-filters.txt](../raw_configs/rclone/syncro-filters.txt) contra colisiones de archivos temporales ofimáticos (`~$*.docx`, `~$*.pptx`, `~$*.xlsx`) y cachés (`__pycache__`, `.venv`).
+   * Protegido en [raw_configs/rclone/syncro-filters.txt](../../raw_configs/rclone/syncro-filters.txt) contra colisiones de archivos temporales ofimáticos (`~$*.docx`, `~$*.pptx`, `~$*.xlsx`) y cachés (`__pycache__`, `.venv`).

@@ -1,116 +1,38 @@
-# JorgeDoicela's Nix Flakes & Home Manager Dotfiles (Desktop Infrastructure as Code)
+# Dotfiles — Desktop Infrastructure as Code (Debian + Hyprland + Nix Flakes)
 
-Configuración declarativa modular, ultralimpia y reproducible para Debian + Hyprland, gestionada profesionalmente con **Nix Flakes**, **Home Manager** y principios de **Desktop Infrastructure as Code (Desktop IaC)**.
+Repositorio de configuración declarativa y reproducible para estaciones de trabajo Linux basadas en Debian 13 (Trixie) con compositor Wayland Hyprland. Combina aprovisionamiento idempotente del sistema base en Bash (Nivel 1), gestión inmutable del espacio de usuario mediante Nix Flakes y Home Manager Standalone (Nivel 2) y aislamiento de aplicaciones gráficas de terceros en Flatpak (Nivel 3).
 
-> **Desktop IaC / Systems Engineering Highlight**: Este repositorio demuestra el control declarativo completo de un entorno de trabajo Linux, garantizando reproducibilidad total en minutos, cero desvío de configuración (*configuration drift*), inmutabilidad gobernada por el Nix Store, auto-descubrimiento de máquinas y validación continua mediante CI.
-
----
-
-## 1. Arquitectura del Repositorio
-
-```text
-dotfiles/
-├── flake.nix              # Entrada principal de Nix Flakes (Auto-descubrimiento dinámico de hosts)
-├── flake.lock             # Bloqueo criptográfico inmutable de dependencias (Nixpkgs / Home Manager)
-├── user.nix               # Identidad personal centralizada (usuario, Git, teclado — único archivo a adaptar)
-├── home.nix               # Configuración central de Home Manager (Variables globales, PATH, paquetes base)
-├── switch                 # Wrapper operativo ejecutable con validación de host y auto-fallback
-├── .github/               # Integración continua
-│   └── workflows/ci.yml   # Pipeline de GitHub Actions (nix flake check en cada commit/PR)
-├── docs/                  # Biblioteca técnica modular Docs-as-Code (00- a 09-)
-│   ├── 00-indice-general.md
-│   ├── 01-arquitectura-sistema.md
-│   ├── ...
-├── hosts/                 # Perfiles de hardware por máquina (Auto-descubiertos)
-│   ├── jorge-terciaria/   # Laptop terciaria (1080p, perfil térmico silencioso "low", lectura/video)
-│   │   ├── default.nix    # Calibración mySystem y enlace de monitores
-│   │   ├── monitors.conf  # Geometría de pantallas
-│   │   └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
-│   ├── jorge-secundaria/  # Laptop auxiliar (Dual display 768p, perfil "balanced" + compensación franja rota)
-│   │   ├── default.nix    # Calibración compacta, 2 barras Waybar declarativas
-│   │   ├── monitors.conf  # Geometría dual + addreserved 228px
-│   │   └── system.conf    # Manifiesto declarativo de módulos opcionales Nivel 1
-│   └── example/           # Plantilla base lista para copiar en nuevos equipos o por terceros
-│       ├── default.nix    # Perfil genérico comentado
-│       ├── monitors.conf  # Escala nativa 1.0 automática
-│       └── system.conf    # Todos los módulos opcionales en 0 (perfil ligero)
-├── modules/               # Módulos declarativos de Home Manager
-│   ├── style.nix          # Opciones tipadas mySystem (performanceProfile), temas GTK/Qt6CT, Bibata y fuentes
-│   ├── desktop.nix        # Waybar declarativo, Rofi, SwayNC, SwayOSD, Hyprshell, PCManFM-Qt y sesión
-│   ├── apps.nix           # Alacritty, Neovim, Yazi, Node.js 22, pnpm, uv, Sioyek, Typst, DevSecOps CLI y FUSE
-│   ├── shell.nix          # Zsh, Tmux, Starship, FZF, Zoxide, Bat, Direnv, Delta, Git (firma SSH) y GitHub CLI
-│   └── scripts.nix        # Wrappers e inyección declarativa de scripts a ~/.local/bin/
-├── setup/                 # Aprovisionamiento del sistema base Debian (/etc/, TLP, sysctl, SDDM, GRUB)
-│   ├── instalar.sh        # Orquestador idempotente (núcleo base + módulos opcionales + --dry-run)
-│   ├── modules/           # Módulos opcionales Nivel 1 (steam, wine, kvm, docker, dotnet, pseint, antigravity)
-│   ├── aplicar-grub-sddm.sh # Configuración modular de arranque silencioso y display manager
-│   ├── etc/               # Drop-ins modulares para /etc/ (Docker daemon, sysctl, SSH, TLP)
-│   ├── keyrings/          # Llaves GPG oficiales (Brave, Microsoft, Antigravity)
-│   ├── sddm/              # Tema y recursos de SDDM
-│   ├── themes/            # Tema GRUB Apple Dark
-│   └── amdgpu/            # Scripts y reglas udev para control dinámico de energía de GPU AMD
-└── raw_configs/           # Fuentes de configuración estática y plantillas con inyección de tokens
-```
+El diseño separa la identidad personal en [`user.nix`](user.nix), los perfiles de hardware por equipo en [`hosts/`](hosts/) con auto-descubrimiento dinámico desde [`flake.nix`](flake.nix), los módulos declarativos en [`modules/`](modules/) y las plantillas base en [`raw_configs/`](raw_configs/) y [`setup/`](setup/).
 
 ---
 
-## 2. Documentación Técnica Exhaustiva (`docs/`)
+## 1. Requisitos Previos y Compatibilidad
 
-La biblioteca documental sigue el estándar **Docs-as-Code** con taxonomía numérica jerárquica. Consulta el catálogo maestro en:
-
-**[Catálogo Maestro de Documentación Técnica](docs/00-indice-general.md)**
-
-| Módulo | Documento | Dominio de Ingeniería |
-| :---: | :--- | :--- |
-| `01` | **[Arquitectura del Sistema](docs/01-arquitectura-sistema.md)** | Modelo híbrido en 3 capas, hermetismo Flakes, auto-descubrimiento y VFS. |
-| `02` | **[Inventario de Laptops](docs/02-inventario-laptops.md)** | Especificaciones de hardware, esquemas de monitores y calibración. |
-| `03` | **[Diseño y Escalado](docs/03-diseno-y-escalado.md)** | Submódulo tipado `mySystem`, escalado Wayland 1.0 y Waybar declarativo. |
-| `04` | **[Aprovisionamiento Base](docs/04-provisionamiento-base.md)** | Setup de Debian (`setup/instalar.sh`), Swap 8 GB, Docker en `/home` y TLP. |
-| `05` | **[Gestión de GPU AMD](docs/05-gestion-gpu-amdgpu.md)** | Control DPM en sysfs (`low` vs `auto`), udev, systemd y atajos. |
-| `06` | **[Ecosistema de Scripts](docs/06-ecosistema-scripts.md)** | Google Drive FUSE (`~/Drive`), `syncro`, `ssh-ctl`, `hypr-rotate`, wrappers y `./switch`. |
-| `07` | **[Runbooks Operativos](docs/07-runbooks-operaciones.md)** | Manuales SOP para nuevas laptops, sincronización GitOps y ciclo de parches. |
-| `08` | **[Referencia de Atajos](docs/08-referencia-atajos.md)** | Catálogo completo y categorizado de keybindings de Hyprland. |
-| `09` | **[Pipeline Académico](docs/09-pipeline-documental-academico.md)** | Modelo bicanal (rubric-driven APA 7 y Typst para ingeniería) y sincronización UBE. |
-
----
-
-## 3. Perfiles Multi-Host Disponibles
-
-Este repositorio implementa un motor de **auto-descubrimiento dinámico**: cualquier subdirectorio en `hosts/` que contenga un archivo `default.nix` se compila automáticamente como un target `jorge@<hostname>` sin requerir modificaciones en `flake.nix`.
-
-| Hostname | Perfil Flake | Propósito y Particularidades de Hardware |
+| Componente | Requisito | Uso |
 | :--- | :--- | :--- |
-| **`jorge-terciaria`** | `.#jorge@jorge-terciaria` | Laptop terciaria de lectura, estudio y multimedia (Panel 1080p `eDP-1`, `performanceProfile = "low"`, TLP silencioso, touchpad ágil y barra única de 26px). |
-| **`jorge-secundaria`** | `.#jorge@jorge-secundaria` | Laptop auxiliar / estación de trabajo (Dual Display 768p, `performanceProfile = "balanced"`, 2 barras Waybar y margen reservado de 228px por franja rota en `eDP-1`). |
-| *(Default)* | `.#jorge` | Alias de compatibilidad directa hacia el perfil estándar. |
+| Sistema operativo | Debian 13 (Trixie) `x86_64` | Sistema base, kernel, drivers Mesa/AMDGPU, PipeWire, SDDM y Hyprland. |
+| Nix | Nix con `experimental-features = nix-command flakes` | Evaluación de `flake.nix` y construcción del entorno de usuario. |
+| Home Manager | Standalone (`github:nix-community/home-manager`) | Aplicación de perfiles mediante `./switch` (con bootstrapping automático vía `nix run`). |
+| Utilidades base | `git`, `bash`, `sudo`, `curl` | Clonación del repositorio y ejecución de `setup/instalar.sh`. |
 
 ---
 
-## 4. Gestión Rápida: Aplicar Cambios
+## 2. Inicio Rápido (Adaptar a Nuevo Usuario y Hardware)
 
-Para aplicar cambios localmente en la máquina activa, utiliza el script wrapper operativo:
+1. **Clonar el repositorio y configurar identidad en [`user.nix`](user.nix):**
+   ```bash
+   git clone https://github.com/JorgeDoicela/dotfiles.git ~/dotfiles
+   cd ~/dotfiles
+   ```
+   Edita `username`, `homeDirectory`, `defaultHost`, `gitName`, `gitEmail`, `gitSigningKey`, `gitSignCommits`, `kbLayout` y `kbOptions` en [`user.nix`](user.nix).
 
-```bash
-# Detecta automáticamente el hostname local, valida el perfil y aplica el Flake
-./switch
-
-# O invocando un perfil específico si deseas probar configuraciones cruzadas:
-./switch jorge@jorge-terciaria
-```
-
----
-
-## 5. Adaptar a tu Usuario y Hardware (3 Pasos)
-
-Si utilizas este repositorio como base en tu propia máquina (Debian + Hyprland + Nix):
-
-1. **Edita tu identidad en [user.nix](user.nix):** cambia `username`, `homeDirectory`, `defaultHost`, `gitName`, `gitEmail`, `gitSignCommits` y `kbLayout`.
-2. **Crea el perfil de tu equipo desde la plantilla:**
+2. **Crear el perfil del equipo desde la plantilla [`hosts/example/`](hosts/example/):**
    ```bash
    cp -r hosts/example "hosts/$(hostname)"
    ```
-   Ajusta `performanceProfile` (`low` / `balanced` / `full`) en `default.nix` y activa en `system.conf` solo los módulos opcionales que necesites (`1` = habilitar, `0` = omitir).
-3. **Valida y despliega:**
+   Ajusta `performanceProfile` (`low` / `balanced` / `full`) y parámetros de `mySystem` en `hosts/$(hostname)/default.nix`, la geometría en `monitors.conf` y los flags `ENABLE_*` (`1` = habilitar, `0` = omitir) en `system.conf`.
+
+3. **Validar, aprovisionar Nivel 1 y desplegar Nivel 2:**
    ```bash
    bash ./setup/instalar.sh --dry-run
    sudo bash ./setup/instalar.sh
@@ -118,36 +40,73 @@ Si utilizas este repositorio como base en tu propia máquina (Debian + Hyprland 
    nix flake check . && ./switch
    ```
 
+> [!NOTE]
+> En una laptop nueva sin Nix instalado, tras ejecutar `sudo bash ./setup/instalar.sh`, instala Nix (`sh <(curl -L https://install.determinate.systems/nix) install`) y ejecuta `./switch`; el wrapper invocará `home-manager` mediante `nix run` si aún no existe en `PATH`.
+
 ---
 
-## 6. Despliegue en una Nueva Laptop (2 Pasos)
+## 3. Comandos Principales y Ciclo de Vida
 
-### Paso 1: Configurar Hostname y Aprovisionar Sistema Base (Debian)
+| Operación | Comando | Descripción |
+| :--- | :--- | :--- |
+| Aplicar configuración del host actual | `./switch` | Detecta `$(hostname)`, valida que exista `hosts/<hostname>` y ejecuta `home-manager switch`. |
+| Aplicar un perfil específico | `./switch jorge@jorge-terciaria` | Evalúa y activa un perfil explícito de `flake.nix`. |
+| Validar sintaxis y evaluación Flake | `nix flake check .` | Verifica la evaluación de todos los perfiles auto-descubiertos en `hosts/`. |
+| Previsualizar aprovisionamiento Nivel 1 | `bash ./setup/instalar.sh --host example --dry-run` | Muestra el plan resuelto de núcleo base y módulos opcionales sin modificar el sistema. |
+| Instalar un módulo opcional aislado | `sudo bash ./setup/instalar.sh --only <modulo>` | Ejecuta únicamente un módulo de `setup/modules/` (`steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`, `netsec`). |
+| Recolección de basura Nix Store | `nix-collect-garbage -d` | Elimina generaciones antiguas y libera espacio en `/nix/store/`. |
 
-1. Asigna el nombre de la máquina correspondiente a su perfil en `hosts/`:
-   ```bash
-   sudo hostnamectl set-hostname jorge-secundaria
-   sudo sed -i 's/127.0.1.1.*/127.0.1.1\tjorge-secundaria/' /etc/hosts
-   ```
+---
 
-2. Clona este repositorio y ejecuta el aprovisionamiento del sistema operativo:
-   ```bash
-   DOTFILES_DIR="${DOTFILES_DIR:-$HOME/dotfiles}"
-   git clone https://github.com/JorgeDoicela/dotfiles.git "$DOTFILES_DIR"
-   cd "$DOTFILES_DIR"
-   sudo bash ./setup/instalar.sh
-   ```
-   *Este orquestador aprovisiona automáticamente de forma idempotente el núcleo base (repositorios oficiales, Brave, swapfile defensivo en `/home/swapfile`, servicios de hardware condicionales Dell/AMD, TLP, GRUB silencioso, SDDM) y únicamente los módulos opcionales habilitados en `hosts/<hostname>/system.conf` (`steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`; todos en `0` por defecto para equipos de pocos recursos).*
+## 4. Perfiles Multi-Host Disponibles
 
-### Paso 2: Desplegar el Entorno Declarativo con Nix
+[`flake.nix`](flake.nix) inspecciona dinámicamente `hosts/` (`builtins.readDir ./hosts`) y registra cada subdirectorio con `default.nix` como `<username>@<hostname>`, además del alias `<username>` hacia `userConfig.defaultHost`.
 
-```bash
-# 1. Instalar Nix (instalador oficial moderno de Determinate Systems)
-sh <(curl -L https://install.determinate.systems/nix) install
+| Hostname | Perfil Flake | Hardware y Rol |
+| :--- | :--- | :--- |
+| `jorge-terciaria` | `.#jorge@jorge-terciaria` | Panel interno 1080p (`eDP-1`), `performanceProfile = "low"` (Matte Solid), iGPU Intel UHD 620 aislada con dGPU AMD en `D3cold`, TLP dedicado y los 8 módulos opcionales habilitados. |
+| `jorge-secundaria` | `.#jorge@jorge-secundaria` | Dual display 768p (`HDMI-A-1`/`DP-1` + `eDP-1`), `performanceProfile = "balanced"`, 2 barras Waybar, `addreserved` de 228 px por franja dañada en `eDP-1`, 6 módulos opcionales activos (`KVM=0`, `NETSEC=0`). |
+| `example` | `.#jorge@example` | Plantilla genérica ligera (1080p, `performanceProfile = "low"`, todos los módulos opcionales en `0`) validada continuamente en CI. |
+| *(Default)* | `.#jorge` | Alias hacia `userConfig.defaultHost` (`jorge-terciaria`). |
 
-# 2. Desplegar el entorno de usuario completo:
-cd ~/dotfiles
-./switch
+---
+
+## 5. Estructura Macro del Repositorio
+
+```text
+dotfiles/
+├── flake.nix                  # Entrada Nix Flakes y auto-descubrimiento dinámico de hosts
+├── flake.lock                 # Fijación criptográfica de revisiones (nixpkgs y home-manager)
+├── user.nix                   # Identidad personal centralizada (usuario, Git, teclado)
+├── home.nix                   # Configuración común de Home Manager (PATH, variables, paquetes base)
+├── switch                     # Wrapper operativo para home-manager switch con validación de host
+├── .github/workflows/ci.yml   # Pipeline CI (nix flake check, bash -n, shellcheck, Python AST, dry-run)
+├── docs/                      # Biblioteca documental modular Docs-as-Code (00-indice-general.md + 01- a 05-)
+├── hosts/                     # Perfiles por máquina (jorge-terciaria, jorge-secundaria, example)
+├── modules/                   # Módulos Home Manager (style, desktop, apps, shell, scripts)
+├── setup/                     # Aprovisionamiento Nivel 1 Debian (instalar.sh, aplicar-grub-sddm.sh, 8 modules/, etc/, amdgpu/, keyrings/, sddm/, themes/)
+└── raw_configs/               # Plantillas y configuraciones de usuario (hypr, nvim, waybar, rofi, swaync, scripts, rclone, cli)
 ```
 
-El script `./switch` detectará automáticamente que `home-manager` aún no está presente en el `PATH` y lo invocará mediante `nix run` para realizar el bootstrapping sin requerir comandos manuales complejos.
+---
+
+## 6. Documentación Técnica (Docs-as-Code)
+
+La documentación técnica completa del repositorio se organiza en 5 carpetas temáticas numeradas y se centraliza en el catálogo maestro:
+
+**[Catálogo Maestro de Documentación Técnica (`docs/00-indice-general.md`)](docs/00-indice-general.md)**
+
+| Dominio | Documentos Incluidos |
+| :--- | :--- |
+| **`01-arquitectura-e-inventario/`** | [Arquitectura del Sistema](docs/01-arquitectura-e-inventario/01-arquitectura-sistema.md), [Inventario de Laptops](docs/01-arquitectura-e-inventario/02-inventario-laptops.md), [Inventario de Archivos del Repositorio](docs/01-arquitectura-e-inventario/03-inventario-archivos-repositorio.md). |
+| **`02-sistema-base-y-hardware/`** | [Aprovisionamiento Base](docs/02-sistema-base-y-hardware/01-provisionamiento-base.md), [Gestión de GPU AMD e Híbrida](docs/02-sistema-base-y-hardware/02-gestion-gpu-amdgpu.md), [Gestión Energética y Estabilidad](docs/02-sistema-base-y-hardware/03-gestion-energetica-y-estabilidad.md). |
+| **`03-escritorio-wayland-y-diseno/`** | [Diseño y Escalado](docs/03-escritorio-wayland-y-diseno/01-diseno-y-escalado.md), [Compositor Hyprland y Sesión](docs/03-escritorio-wayland-y-diseno/02-compositor-hyprland-y-sesion.md), [Referencia de Atajos](docs/03-escritorio-wayland-y-diseno/03-referencia-atajos.md). |
+| **`04-desarrollo-shell-y-cli/`** | [Entorno Neovim](docs/04-desarrollo-shell-y-cli/01-entorno-neovim.md), [Entorno Shell, CLI y DevSecOps](docs/04-desarrollo-shell-y-cli/02-entorno-shell-cli-y-devsecops.md). |
+| **`05-operaciones-y-automatizacion/`** | [Ecosistema de Scripts](docs/05-operaciones-y-automatizacion/01-ecosistema-scripts.md), [Runbooks Operativos](docs/05-operaciones-y-automatizacion/02-runbooks-operaciones.md), [Pipeline Documental Académico](docs/05-operaciones-y-automatizacion/03-pipeline-documental-academico.md). |
+
+---
+
+## 7. Seguridad de Secretos y Licencia
+
+* **Política de Secretos:** Ninguna clave privada SSH, token OAuth de `rclone`, credencial de GitHub CLI (`~/.config/gh/hosts.yml`), cadena de conexión `$DB_UI_CONNECTIONS` ni nota personal confidencial debe versionarse en este repositorio. Los secretos residen exclusivamente en el espacio mutable local o en el keyring del sistema (`gnome-keyring`).
+* **Licencia:** Distribuido bajo licencia MIT. Ver [`LICENSE`](LICENSE).
