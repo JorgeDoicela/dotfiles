@@ -50,5 +50,10 @@ jobs:
                   ast.parse(f.read(), filename=p)
           '
 
-      - name: Verify Level 1 setup dry-run on example profile
-        run: bash ./setup/instalar.sh --host example --dry-run
+      - name: Verify Level 1 setup dry-run on all host profiles
+        run: |
+          set -e
+          for host_dir in hosts/*/; do
+            host="$(basename "$host_dir")"
+            bash ./setup/instalar.sh --host "$host" --dry-run
+          done

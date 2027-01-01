@@ -19,6 +19,9 @@
     # Estética de bordes en Hyprland (2 para 1080p+, 1 para 768p)
     hyprBorderSize = 2;
     hyprActiveBorder = "rgba(ffffffc6)";
+
+    # Dispositivo de brillo en /sys/class/backlight/ para SwayNC (ej. "intel_backlight", "amdgpu_bl0")
+    backlightDevice = "intel_backlight";
   };
 
   # Enlace declarativo de monitores (opcional: si se omite aplica fallback 1.0 automático)
