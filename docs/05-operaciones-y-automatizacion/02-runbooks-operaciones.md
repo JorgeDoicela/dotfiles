@@ -579,7 +579,9 @@ El script declarativo [ssh-ctl](../../raw_configs/scripts/ssh-ctl) (enlazado en 
 | `ssh-ctl disable` | `systemctl disable --now ssh` | Inactivo (`disabled`) | Apagado persistente incluso después de reiniciar. |
 
 > [!WARNING]
-> Las redes Wi-Fi públicas (universidades, cafeterías, hoteles) también asignan direcciones privadas RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`). Al conectarse a una red no confiable, ejecutar `ssh-ctl off` para cerrar el puerto 22 durante esa sesión.
+> Las redes Wi-Fi públicas o no confiables (universidades, cafeterías, hoteles o redes con dispositivos de terceros) también asignan direcciones privadas RFC 1918 (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`). Al conectarse a una red no confiable, aplicar el patrón combinado:
+> - `vpn-ctl on`: cifra el 100% del tráfico hacia Internet y las consultas DNS por WireGuard (`wg0`).
+> - `ssh-ctl off`: cierra el puerto `22/tcp` durante la sesión actual (deja 0 puertos expuestos a la LAN manteniendo el rescate tras reinicio). Si se va a reiniciar el equipo en esa misma red, usar `ssh-ctl disable` y reactivar con `ssh-ctl on` al volver a una red de confianza.
 
 ### 3. Procedimiento de Rescate ante Fallo Gráfico o Rotura de Pantalla
 
