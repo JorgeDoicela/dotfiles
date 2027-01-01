@@ -171,7 +171,7 @@ Los siguientes módulos se ejecutan solo si su variable `ENABLE_*` está en `1` 
 
 ### 4.7 Suite Antigravity — `setup/modules/antigravity.sh` (`ENABLE_ANTIGRAVITY`)
 * **Antigravity App (`antigravity-app`):** despliega [antigravity-repo-key.gpg](../../setup/keyrings/antigravity-repo-key.gpg) y [antigravity-app.list](../../setup/etc/antigravity-app.list). El paquete `.deb` instala el binario en `/opt/Antigravity/antigravity-app`, registra `/usr/bin/antigravity-app` vía `update-alternatives` y gestiona actualizaciones mediante `apt`.
-* **Antigravity IDE (Standalone):** desplegado en `/opt/antigravity-ide/` y expuesto en `/usr/local/bin/antigravity-ide`.
+* **Antigravity IDE (Standalone):** desplegado en `/opt/antigravity-ide/`; el módulo asegura `chrome-sandbox` (`4755`), el enlace `/usr/local/bin/antigravity-ide` y el lanzador `/usr/share/applications/antigravity-ide.desktop`.
 * **Antigravity CLI (`agy`):** desplegado en `/opt/agy/agy` (en la partición raíz `/` sobre SSD) y expuesto en `/usr/local/bin/agy`, con arranque en frío inferior a 0.5 s y actualización vía `sudo agy update`.
 
 ### 4.8 Análisis de Red y Depuración Móvil — `setup/modules/netsec.sh` (`ENABLE_NETSEC`)

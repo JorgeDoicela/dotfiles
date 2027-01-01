@@ -56,17 +56,18 @@ Tras la activación de Home Manager, `antigravity-app` queda instalada y actuali
    *Al alojar el binario en `/opt/agy/agy` sobre la partición SSD raíz, el arranque en frío toma < 0.5 s y las actualizaciones posteriores se aplican con `sudo agy update`.*
 
 2. **Desplegar o actualizar Antigravity IDE (Standalone) en `/opt/antigravity-ide/`:**
-   Si el paquete `Antigravity IDE.tar.gz` se encuentra en `~/Descargas/Antigravity`:
+   Si el paquete `Antigravity IDE.tar.gz` se encuentra en `~/Descargas`:
    ```bash
    TMP_IDE=$(mktemp -d)
-   tar -xzf ~/Descargas/Antigravity/"Antigravity IDE.tar.gz" -C "$TMP_IDE"
+   tar -xzf ~/Descargas/"Antigravity IDE.tar.gz" -C "$TMP_IDE"
    sudo rm -rf /opt/antigravity-ide
    sudo mv "$TMP_IDE/Antigravity IDE" /opt/antigravity-ide
    sudo chown -R root:root /opt/antigravity-ide
+   sudo chmod 4755 /opt/antigravity-ide/chrome-sandbox
    sudo ln -sfn /opt/antigravity-ide/antigravity-ide /usr/local/bin/antigravity-ide
    rm -rf "$TMP_IDE"
    ```
-   *(El enlace `/usr/local/bin/antigravity-ide` también queda asegurado de forma idempotente por `setup/instalar.sh`).*
+   *(El enlace `/usr/local/bin/antigravity-ide`, los permisos de `chrome-sandbox` y el lanzador `/usr/share/applications/antigravity-ide.desktop` también quedan asegurados de forma idempotente por `sudo bash ./setup/instalar.sh --only antigravity`).*
 
 3. **Aplicaciones `.deb` externas opcionales (fuera de repositorios Debian):**
    Para equipos de trabajo donde se requieran **Obsidian**, **Zoom Workplace** u **ONLYOFFICE Desktop Editors**, descargar el paquete `.deb` oficial de su sitio y desplegarlo con resolución automática de dependencias:
