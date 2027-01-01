@@ -8,7 +8,7 @@ install_module_antigravity() {
     safe_copy "$CURRENT_DIR/etc/antigravity-app.list" /etc/apt/sources.list.d/antigravity-app.list
 
     apt-get update
-    apt-get install -y --no-install-recommends antigravity-app || true
+    apt_install antigravity-app
 
     if [ -x "/opt/antigravity-ide/antigravity-ide" ]; then
         ln -sfn /opt/antigravity-ide/antigravity-ide /usr/local/bin/antigravity-ide

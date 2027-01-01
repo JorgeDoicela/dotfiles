@@ -10,5 +10,5 @@ install_module_dotnet() {
     apt-get update
     # NOTA DE VERSIÓN: Se instala dotnet-sdk-10.0 desde el repositorio de Microsoft para Debian 13.
     # REVISIÓN OBLIGATORIA: Verificar periódicamente si esta versión sigue siendo la recomendada.
-    apt-get install -y --no-install-recommends dotnet-sdk-10.0 || true
+    apt_install dotnet-sdk-10.0
 }

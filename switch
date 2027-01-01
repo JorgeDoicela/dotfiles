@@ -34,11 +34,25 @@ if [[ "$PROFILE" =~ ^[a-zA-Z0-9._-]+@([a-zA-Z0-9._-]+)$ ]]; then
     fi
 fi
 
+HM_ARGS=()
+HAS_BACKUP_FLAG=0
+for arg in "$@"; do
+    case "$arg" in
+        -b|-b=*|--backup|--backup=*)
+            HAS_BACKUP_FLAG=1
+            ;;
+    esac
+    HM_ARGS+=("$arg")
+done
+if [[ "$HAS_BACKUP_FLAG" -eq 0 ]]; then
+    HM_ARGS=(-b backup "${HM_ARGS[@]}")
+fi
+
 echo "[INFO] Aplicando Home Manager Flake para '$PROFILE'..."
 if command -v home-manager >/dev/null 2>&1; then
-    home-manager switch --flake "$SCRIPT_DIR#$PROFILE" "$@"
+    home-manager switch --flake "$SCRIPT_DIR#$PROFILE" "${HM_ARGS[@]}"
 else
     echo "[WARN] 'home-manager' no encontrado en PATH. Ejecutando mediante 'nix run'..."
-    nix run github:nix-community/home-manager -- switch --flake "$SCRIPT_DIR#$PROFILE" "$@"
+    nix run github:nix-community/home-manager -- switch --flake "$SCRIPT_DIR#$PROFILE" "${HM_ARGS[@]}"
 fi
 echo "[INFO] Despliegue completado exitosamente para '$PROFILE'."

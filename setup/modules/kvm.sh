@@ -3,7 +3,7 @@
 
 install_module_kvm() {
     echo "=> [Módulo: kvm] Aprovisionando KVM/QEMU + libvirt bajo demanda (/home/vms)..."
-    apt-get install -y --no-install-recommends \
+    apt_install \
         qemu-kvm \
         qemu-utils \
         libvirt-daemon-system \
@@ -11,7 +11,7 @@ install_module_kvm() {
         virt-manager \
         gir1.2-spiceclientgtk-3.0 \
         dnsmasq-base \
-        ovmf || true
+        ovmf
 
     usermod -aG kvm,libvirt "$CURRENT_USER" || true
     mkdir -p /home/vms/iso

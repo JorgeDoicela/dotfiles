@@ -49,7 +49,7 @@ El diseño separa la identidad personal en [`user.nix`](user.nix), los perfiles 
 
 | Operación | Comando | Descripción |
 | :--- | :--- | :--- |
-| Aplicar configuración del host actual | `./switch` | Detecta `$(hostname)`, valida que exista `hosts/<hostname>` y ejecuta `home-manager switch`. |
+| Aplicar configuración del host actual | `./switch` | Detecta `$(hostname)`, valida `hosts/<hostname>` y ejecuta `home-manager switch -b backup` (respaldando archivos preexistentes no gestionados). |
 | Aplicar un perfil específico | `./switch jorge@jorge-terciaria` | Evalúa y activa un perfil explícito de `flake.nix`. |
 | Validar sintaxis y evaluación Flake | `nix flake check .` | Verifica la evaluación de todos los perfiles auto-descubiertos en `hosts/`. |
 | Previsualizar aprovisionamiento Nivel 1 | `bash ./setup/instalar.sh --host example --dry-run` | Muestra el plan resuelto de núcleo base y módulos opcionales sin modificar el sistema. |

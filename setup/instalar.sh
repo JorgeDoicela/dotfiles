@@ -186,6 +186,26 @@ ensure_i386_multiarch() {
     fi
 }
 
+apt_install() {
+    local -a apt_opts=(
+        -y
+        --no-install-recommends
+        -o Dpkg::Options::="--force-confdef"
+        -o Dpkg::Options::="--force-confold"
+    )
+    if DEBIAN_FRONTEND=noninteractive apt-get install "${apt_opts[@]}" "$@"; then
+        return 0
+    fi
+
+    echo "=> Aviso: resolución estándar de APT falló; reintentando con trixie-backports..." >&2
+    if DEBIAN_FRONTEND=noninteractive apt-get install "${apt_opts[@]}" -t trixie-backports "$@"; then
+        return 0
+    fi
+
+    echo "Error: apt-get install falló para: $*" >&2
+    return 1
+}
+
 run_module() {
     local mod="$1"
     local mod_file="$CURRENT_DIR/modules/${mod}.sh"
@@ -299,7 +319,7 @@ fi
 # 6. Paquetes del Núcleo Base Universal (Kernel/Drivers/Hyprland/SDDM/PipeWire/FUSE/PCManFM-Qt)
 echo "=> Actualizando fuentes de apt e instalando núcleo base universal..."
 apt-get update
-apt-get install -y --no-install-recommends \
+apt_install \
     curl \
     git \
     pciutils \
@@ -353,7 +373,7 @@ apt-get install -y --no-install-recommends \
     gvfs-backends \
     gvfs-fuse \
     ffmpeg \
-    ffmpegthumbnailer || true
+    ffmpegthumbnailer
 
 # 6.1 GRUB, SDDM y detección condicional de GPU AMD (tras garantizar git, sddm y pciutils)
 bash "$CURRENT_DIR/aplicar-grub-sddm.sh"

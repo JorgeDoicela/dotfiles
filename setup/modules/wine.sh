@@ -5,10 +5,10 @@ install_module_wine() {
     echo "=> [Módulo: wine] Aprovisionando Wine multiarch (wine, wine64, wine32:i386, winetricks, cabextract)..."
     ensure_i386_multiarch
 
-    apt-get install -y --no-install-recommends \
+    apt_install \
         wine \
         wine64 \
         wine32:i386 \
         winetricks \
-        cabextract || true
+        cabextract
 }

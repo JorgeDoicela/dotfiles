@@ -42,6 +42,7 @@ Mecanismos de idempotencia aplicados en el despliegue:
   }
   ```
   Compara origen y destino con `cmp -s` antes de sobrescribir y almacena copias previas en `/var/backups/dotfiles/`, evitando dejar archivos `.bak.*` dentro de directorios `*.d/`.
+* **Instalación determinista de paquetes APT (`apt_install`):** centraliza todas las instalaciones del núcleo base y de `setup/modules/*.sh` con `DEBIAN_FRONTEND=noninteractive`, `--no-install-recommends` y `-o Dpkg::Options::="--force-confdef" -o Dpkg::Options::="--force-confold"` (preservando archivos desplegados previamente por `safe_copy` como `/etc/tlp.conf` sin prompts interactivos). Si la resolución estándar contra `trixie` falla por paquetes previos de `trixie-backports` (ej. `pipewire`, `libxkbcommon0` o `mesa`), reintenta automáticamente con `-t trixie-backports` y propaga el error si ambos intentos fallan.
 
 ---
 
@@ -55,7 +56,7 @@ Las llaves se despliegan en `/usr/share/keyrings/` en lugar del comando deprecad
 |---|---|---|---|
 | [brave-browser-archive-keyring.gpg](../../setup/keyrings/brave-browser-archive-keyring.gpg) | `/usr/share/keyrings/brave-browser-archive-keyring.gpg` | [brave-browser-release.list](../../setup/etc/brave-browser-release.list) | Núcleo Base Universal (`setup/instalar.sh`) |
 | [microsoft-prod.gpg](../../setup/keyrings/microsoft-prod.gpg) | `/usr/share/keyrings/microsoft-prod.gpg` | [microsoft-prod.list](../../setup/etc/microsoft-prod.list) | Módulo Opcional (`setup/modules/dotnet.sh`) |
-| [antigravity-repo-key.gpg](../../setup/keyrings/antigravity-repo-key.gpg) | `/usr/share/keyrings/antigravity-repo-key.gpg` | [antigravity-app.list](../../setup/etc/antigravity-app.list) | Módulo Opcional (`setup/modules/antigravity.sh`) |
+| [antigravity-repo-key.gpg](../../setup/keyrings/antigravity-repo-key.gpg) | `/etc/apt/keyrings/antigravity-repo-key.gpg` | [antigravity-app.list](../../setup/etc/antigravity-app.list) | Módulo Opcional (`setup/modules/antigravity.sh`) |
 
 ### 2.2 Plantillas de Configuración en `setup/etc/`
 
@@ -96,7 +97,7 @@ Las llaves se despliegan en `/usr/share/keyrings/` en lugar del comando deprecad
 * **Swap defensiva (`/home/swapfile`):** si `swapon --show` no reporta swap activa y `/home` dispone de más de 12 GB libres, crea de forma idempotente un archivo swap de 8 GB (`chmod 600`), lo activa con `swapon` y lo registra en `/etc/fstab`.
 * **Higiene de servicios y timers:** habilita `fstrim.timer` para TRIM periódico en SSD; pasa la impresión a activación por socket (`cups.socket` habilitado; `cups.service` y `cups-browsed.service` deshabilitados) y enmascara timers sin uso en sistemas `ext4` sin RAID (`xfs_scrub_all.timer`, `mdcheck_start.timer`, `mdcheck_continue.timer`, `mdmonitor-oneshot.timer`). En sesión de usuario, [modules/desktop.nix](../../modules/desktop.nix) enmascara `filter-chain.service` de PipeWire.
 
-Para el análisis detallado de parámetros térmicos, políticas de `tlp.d/`, `sysctl` y `earlyoom`, consultar [13-gestion-energetica-y-estabilidad.md](03-gestion-energetica-y-estabilidad.md).
+Para el análisis detallado de parámetros térmicos, políticas de `tlp.d/`, `sysctl` y `earlyoom`, consultar [03-gestion-energetica-y-estabilidad.md](03-gestion-energetica-y-estabilidad.md).
 
 ### 3.3 Arranque Modular y Display Manager (`setup/aplicar-grub-sddm.sh`)
 `setup/instalar.sh` invoca [setup/aplicar-grub-sddm.sh](../../setup/aplicar-grub-sddm.sh) tras instalar `git`, `sddm` y `pciutils`. El script estandariza GRUB y SDDM mediante *drop-ins* sin modificar *conffiles* monolíticos de paquetes Debian:
@@ -126,7 +127,7 @@ Complementariamente, `setup/instalar.sh` aprovisiona los módulos Qt6 requeridos
 ### 3.5 Servicios Condicionales de Hardware
 * **Bluetooth desactivado en arranque:** fija `AutoEnable=false` en `/etc/bluetooth/main.conf`.
 * **Teclado retroiluminado Dell:** despliega y habilita [dell-kbd-backlight-timeout.service](../../setup/etc/dell-kbd-backlight-timeout.service) únicamente si `/sys/class/dmi/id/sys_vendor` coincide con `Dell`/`DELL`.
-* **Control de energía GPU AMD:** despliega `/usr/local/sbin/amdgpu-powersave`, `/usr/local/sbin/amdgpu-performance`, `amdgpu-powersave.service` y `91-amdgpu-powersave.rules` únicamente si `lspci -nn` detecta una controladora `VGA|3D|Display` de AMD (ver [05-gestion-gpu-amdgpu.md](02-gestion-gpu-amdgpu.md)).
+* **Control de energía GPU AMD:** despliega `/usr/local/sbin/amdgpu-powersave`, `/usr/local/sbin/amdgpu-performance`, `amdgpu-powersave.service` y `91-amdgpu-powersave.rules` únicamente si `lspci -nn` detecta una controladora `VGA|3D|Display` de AMD (ver [02-gestion-gpu-amdgpu.md](02-gestion-gpu-amdgpu.md)).
 
 ### 3.6 Aplicaciones Aisladas (Flatpak) y Subsistema de Archivos (VFS/FUSE)
 * **Flatpak y Flathub:** instala `flatpak`, registra el repositorio Flathub (`https://dl.flathub.org/repo/flathub.flatpakrepo`) e instala de forma no interactiva ZapZap (`com.rtosta.zapzap`).

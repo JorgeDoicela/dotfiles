@@ -7,9 +7,9 @@ install_module_docker() {
     safe_copy "$CURRENT_DIR/etc/docker-daemon.json" /etc/docker/daemon.json
     chmod 644 /etc/docker/daemon.json
 
-    apt-get install -y --no-install-recommends \
+    apt_install \
         docker.io \
-        docker-cli || true
+        docker-cli
 
     if getent group docker >/dev/null 2>&1; then
         usermod -aG docker "$CURRENT_USER" || true

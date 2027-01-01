@@ -40,7 +40,7 @@ Desde la raíz del repositorio, ejecuta el wrapper unificado:
 ```bash
 ./switch
 ```
-*El script detectará automáticamente el hostname local, validará que exista en `hosts/` y ejecutará Home Manager (haciendo uso automático de `nix run` si el comando `home-manager` aún no está en el `PATH`).*
+*El script detectará automáticamente el hostname local, validará que exista en `hosts/`, inyectará `-b backup` por defecto (si no se especifica otro flag `-b`/`--backup`) para respaldar archivos preexistentes no gestionados como `*.backup` y ejecutará Home Manager (haciendo uso automático de `nix run` si el comando `home-manager` aún no está en el `PATH`).*
 
 ### Paso 5: Despliegue de Herramientas de Desarrollo y CLI Autónomas
 Tras la activación de Home Manager, `antigravity-app` queda instalada y actualizada desde el repositorio APT cuando el host habilita `ENABLE_ANTIGRAVITY=1` en `hosts/<hostname>/system.conf` (o mediante `sudo bash ./setup/instalar.sh --only antigravity`). Para los componentes standalone restantes:
