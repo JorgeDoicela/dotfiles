@@ -33,6 +33,7 @@
     swayosdFontSize = "11px";
     swayosdPadding = "5px 10px";
     hyprshellFontSize = "11px";
+    backlightDevice = "amdgpu_bl0";
 
 
     # Barras de Waybar declarativas para Dual Display:

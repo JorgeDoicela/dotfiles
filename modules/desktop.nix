@@ -34,11 +34,13 @@ in
           "@SWAYNC_HEIGHT@"
           "@SWAYNC_NOTIFICATION_WIDTH@"
           "@SWAYNC_ICON_SIZE@"
+          "@BACKLIGHT_DEVICE@"
         ]
         [ (toString config.mySystem.swayncWidth)
           (toString config.mySystem.swayncHeight)
           (toString config.mySystem.swayncNotificationWidth)
           (toString config.mySystem.swayncIconSize)
+          config.mySystem.backlightDevice
         ]
         (builtins.readFile ../raw_configs/swaync/config.json)
     );

@@ -137,6 +137,11 @@
       default = "13px";
       description = "Tamaño tipográfico de Hyprshell";
     };
+    backlightDevice = lib.mkOption {
+      type = lib.types.str;
+      default = "intel_backlight";
+      description = "Dispositivo en /sys/class/backlight/ usado por el widget de brillo de SwayNC";
+    };
     rofiLauncherPadding = lib.mkOption {
       type = lib.types.str;
       default = "60px 120px 40px 120px";
@@ -319,6 +324,7 @@
       <?xml version="1.0"?>
       <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
       <fontconfig>
+          <dir>~/.nix-profile/share/fonts</dir>
           <alias binding="strong">
               <family>JetBrainsMono NF</family>
               <prefer><family>JetBrainsMono Nerd Font</family></prefer>
