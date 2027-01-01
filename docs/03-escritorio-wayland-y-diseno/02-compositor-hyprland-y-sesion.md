@@ -42,7 +42,7 @@ flowchart TD
         HYPR --> WAYBAR["start_waybar.sh"]
         HYPR --> PAPER["hyprpaper"]
         HYPR --> IDLE["hypridle"]
-        HYPR --> CURSOR["hyprctl setcursor Bibata-Modern-Ice"]
+        HYPR --> CURSOR["hyprctl setcursor $XCURSOR_THEME"]
         S6 --> CLIP["wl-clip-persist + cliphist (text/image)"]
     end
 ```
@@ -113,7 +113,7 @@ El archivo [raw_configs/hypr/hyprland.conf](../../raw_configs/hypr/hyprland.conf
    * `bash ~/.config/hypr/start_waybar.sh &`: exporta `LOCALE_ARCHIVE` inyectado desde Nix, termina instancias previas (`waybar` y `.waybar-wrapped`), consulta `hyprctl monitors -j` para leer el campo `transform` del monitor principal y lanza `config_vertical.json` si la rotación es 90°/270° (`transform` igual a `1` o `3`) o `config.json` en orientación horizontal.
    * `hyprpaper &`: demonio de fondos de pantalla.
    * `hypridle &`: demonio de temporizadores de inactividad.
-   * `hyprctl setcursor Bibata-Modern-Ice $HYPRCURSOR_SIZE`: sincroniza el tema y tamaño del cursor por host desde el primer fotograma.
+   * `hyprctl setcursor $XCURSOR_THEME $HYPRCURSOR_SIZE`: sincroniza el tema (`macOS` por defecto) y tamaño del cursor por host desde el primer fotograma, leyendo las variables exportadas en `hypr/host-env.conf`.
 
 ---
 

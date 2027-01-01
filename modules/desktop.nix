@@ -110,12 +110,21 @@ in
   # Fallback declarativo de monitores (escala nativa 1.0) para nuevos hosts sin monitors.conf propio
   xdg.configFile."hypr/monitors.conf".text = lib.mkDefault "monitor = , preferred, auto, 1\n";
   xdg.configFile."hypr/host-env.conf".text =
-    if config.mySystem.hyprHostEnv == [ ] then
-      "# Sin variables de entorno específicas de hardware para este host\n"
-    else
-      "# Variables de entorno específicas de hardware del host\n"
-      + (lib.concatMapStringsSep "\n" (entry: "env = ${entry}") config.mySystem.hyprHostEnv)
-      + "\n";
+    ''
+      # Variables de entorno declarativas del cursor (XCursor / Hyprcursor)
+      env = XCURSOR_THEME,${config.mySystem.cursorTheme}
+      env = XCURSOR_SIZE,${toString config.mySystem.cursorSize}
+      env = HYPRCURSOR_THEME,${config.mySystem.cursorTheme}
+      env = HYPRCURSOR_SIZE,${toString config.mySystem.cursorSize}
+    ''
+    + (
+      if config.mySystem.hyprHostEnv == [ ] then
+        "# Sin variables de entorno específicas de hardware para este host\n"
+      else
+        "# Variables de entorno específicas de hardware del host\n"
+        + (lib.concatMapStringsSep "\n" (entry: "env = ${entry}") config.mySystem.hyprHostEnv)
+        + "\n"
+    );
   xdg.configFile."hypr/hypridle.conf".source = ../raw_configs/hypr/hypridle.conf;
   xdg.configFile."hypr/hyprlock.conf".source = ../raw_configs/hypr/hyprlock.conf;
   xdg.configFile."hypr/hyprpaper.conf".source = ../raw_configs/hypr/hyprpaper.conf;

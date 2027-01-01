@@ -14,7 +14,7 @@ Los valores marcados con `(default)` se heredan automáticamente de [modules/sty
 | **Resolución Nativa (`eDP-1`)** | 1920x1080 (1080p) | 1366x768 (768p) | Genérica (`preferred`) | Panel interno del equipo. |
 | **`performanceProfile`** | `"low"` | `"balanced"` | `"low"` | Perfil visual de Hyprland (`low`: modo Matte Solid sin blur/sombras/animaciones; `balanced`: blur 1 pasada con animaciones). |
 | **`fontSize`** | `11` | `9` | `11` | Tamaño de fuente base (GTK, Qt5CT/Qt6CT, Alacritty, DConf, XSettingsd). |
-| **`cursorSize`** | `24` | `20` | `24` | Tamaño de puntero Bibata en Wayland y XWayland. |
+| **`cursorSize`** | `24` | `20` | `24` | Tamaño de puntero (`macOS` vía `apple-cursor`) en Wayland y XWayland. |
 | **`waybarFontSize`** | `"13px"` | `"11px"` | `"13px"` | Tamaño tipográfico de la barra de estado Waybar. |
 | **`rofiFontSize`** | `"10"` | `"8.5"` | `"10"` | Tamaño tipográfico del lanzador Rofi (`config.rasi`). |
 | **`rofiWidth` x `rofiHeight`** | `"600px"` x `"350px"` | `"440px"` x `"270px"` | `"600px"` x `"350px"` | Dimensiones de ventana de Rofi según densidad del panel. |

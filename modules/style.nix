@@ -12,6 +12,16 @@
       default = "full";
       description = "Perfil de rendimiento visual de Hyprland (low: Pentium 4GB, balanced: Ryzen 3 8GB, full: Ryzen 7 16GB)";
     };
+    cursorTheme = lib.mkOption {
+      type = lib.types.str;
+      default = "macOS";
+      description = "Nombre del tema de cursor del ratón (XCursor / Hyprcursor)";
+    };
+    cursorPackage = lib.mkOption {
+      type = lib.types.package;
+      default = pkgs.apple-cursor;
+      description = "Paquete Nix que provee el tema de cursor especificado en cursorTheme";
+    };
     cursorSize = lib.mkOption {
       type = lib.types.int;
       default = 24;
@@ -197,9 +207,14 @@
   };
 
   config = {
-    # Variables de entorno para tamaño de cursor en Wayland
+    # Paquete del tema de cursor declarado para el sistema
+    home.packages = [ config.mySystem.cursorPackage ];
+
+    # Variables de entorno para tema y tamaño de cursor en Wayland / XWayland
     home.sessionVariables = {
+      XCURSOR_THEME = config.mySystem.cursorTheme;
       XCURSOR_SIZE = "${toString config.mySystem.cursorSize}";
+      HYPRCURSOR_THEME = config.mySystem.cursorTheme;
       HYPRCURSOR_SIZE = "${toString config.mySystem.cursorSize}";
     };
 
@@ -215,8 +230,8 @@
         package = pkgs.tela-circle-icon-theme;
       };
       cursorTheme = {
-        name = "Bibata-Modern-Ice";
-        package = pkgs.bibata-cursors;
+        name = config.mySystem.cursorTheme;
+        package = config.mySystem.cursorPackage;
         size = config.mySystem.cursorSize;
       };
       font = {
@@ -248,8 +263,8 @@
     home.file.".local/share/icons/Tela-circle-dark".source = "${pkgs.tela-circle-icon-theme}/share/icons/Tela-circle-dark";
     home.file.".icons/Tela-circle-dark".source = "${pkgs.tela-circle-icon-theme}/share/icons/Tela-circle-dark";
 
-    home.file.".local/share/icons/Bibata-Modern-Ice".source = "${pkgs.bibata-cursors}/share/icons/Bibata-Modern-Ice";
-    home.file.".icons/Bibata-Modern-Ice".source = "${pkgs.bibata-cursors}/share/icons/Bibata-Modern-Ice";
+    home.file.".local/share/icons/${config.mySystem.cursorTheme}".source = "${config.mySystem.cursorPackage}/share/icons/${config.mySystem.cursorTheme}";
+    home.file.".icons/${config.mySystem.cursorTheme}".source = "${config.mySystem.cursorPackage}/share/icons/${config.mySystem.cursorTheme}";
 
     # Configuración Declarativa de Qt (Fusion nativo + Qt6CT)
     qt = {
@@ -264,7 +279,7 @@
         color-scheme = "prefer-dark";
         gtk-theme = "WhiteSur-Dark";
         icon-theme = "Tela-circle-dark";
-        cursor-theme = "Bibata-Modern-Ice";
+        cursor-theme = config.mySystem.cursorTheme;
         cursor-size = config.mySystem.cursorSize;
         document-font-name = "JetBrainsMono Nerd Font ${toString config.mySystem.fontSize}";
         monospace-font-name = "JetBrainsMono Nerd Font ${toString config.mySystem.fontSize}";
@@ -275,7 +290,7 @@
     xdg.configFile."xsettingsd/xsettingsd.conf".text = ''
       Net/ThemeName "WhiteSur-Dark"
       Net/IconThemeName "Tela-circle-dark"
-      Gtk/CursorThemeName "Bibata-Modern-Ice"
+      Gtk/CursorThemeName "${config.mySystem.cursorTheme}"
       Gtk/CursorThemeSize ${toString config.mySystem.cursorSize}
       Gtk/FontName "JetBrainsMono Nerd Font ${toString config.mySystem.fontSize}"
       Net/EnableEventSounds 1
@@ -289,7 +304,7 @@
     # Cursor global predeterminado para aplicaciones aisladas
     home.file.".local/share/icons/default/index.theme".text = ''
       [Icon Theme]
-      Inherits=Bibata-Modern-Ice
+      Inherits=${config.mySystem.cursorTheme}
     '';
 
     # Configuraciones declarativas de qt5ct y qt6ct parametrizadas con la escala tipográfica del host

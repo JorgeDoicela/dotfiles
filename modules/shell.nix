@@ -124,7 +124,7 @@
 
   # Configuración declarativa de Xresources
   xresources.properties = {
-    "Xcursor.theme" = "Bibata-Modern-Ice";
+    "Xcursor.theme" = config.mySystem.cursorTheme;
     "Xcursor.size" = config.mySystem.cursorSize;
   };
 

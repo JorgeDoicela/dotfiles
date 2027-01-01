@@ -41,7 +41,6 @@
   home.packages = with pkgs; [
     whitesur-gtk-theme
     tela-circle-icon-theme
-    bibata-cursors
     font-awesome
     nerd-fonts.jetbrains-mono
     nixfmt

@@ -148,7 +148,7 @@ Configurado íntegramente en `../modules/shell.nix`:
 * **Zoxide (`programs.zoxide`):** Habilitado con `enableZshIntegration = true` y `enableBashIntegration = true` para navegación frecuencial de directorios.
 * **Bat (`programs.bat`):** Configurado con `theme = "TwoDark"` y `style = "numbers,changes,header"`.
 * **Direnv (`programs.direnv`):** Habilitado para Zsh y Bash con `nix-direnv.enable = true` para caché persistente de entornos `devShell` de Nix Flakes por directorio.
-* **Xresources (`xresources.properties`):** Fija `Xcursor.theme = "Bibata-Modern-Ice"` y `Xcursor.size = config.mySystem.cursorSize` para clientes X11/XWayland.
+* **Xresources (`xresources.properties`):** Fija `Xcursor.theme = config.mySystem.cursorTheme` (`"macOS"` por defecto) y `Xcursor.size = config.mySystem.cursorSize` para clientes X11/XWayland.
 
 ---
 

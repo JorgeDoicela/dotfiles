@@ -70,7 +70,7 @@ Los parámetros de `mySystem` se propagan de forma determinista a todas las capa
 
 | Componente | Archivos Generados en `~/.config/` | Origen / Plantilla | Parámetros / Tokens Inyectados |
 | :--- | :--- | :--- | :--- |
-| **GTK3 / GTK4 / DConf** | `gtk-3.0/*`, `gtk-4.0/*`, base DConf | [modules/style.nix](../../modules/style.nix) | Tema `WhiteSur-Dark`, iconos `Tela-circle-dark`, cursor `Bibata-Modern-Ice` (`cursorSize`), fuente `JetBrainsMono Nerd Font` (`fontSize`), `gtk4.theme = null` y `color-scheme = "prefer-dark"`. |
+| **GTK3 / GTK4 / DConf** | `gtk-3.0/*`, `gtk-4.0/*`, base DConf | [modules/style.nix](../../modules/style.nix) | Tema `WhiteSur-Dark`, iconos `Tela-circle-dark`, cursor `macOS` (`apple-cursor`, parametrizable vía `cursorTheme`/`cursorPackage` y `cursorSize`), fuente `JetBrainsMono Nerd Font` (`fontSize`), `gtk4.theme = null` y `color-scheme = "prefer-dark"`. |
 | **X11 / XWayland (`xsettingsd`)** | `xsettingsd/xsettingsd.conf` | [modules/style.nix](../../modules/style.nix) | `Net/ThemeName`, `Net/IconThemeName`, `Gtk/CursorThemeName`, `Gtk/CursorThemeSize` (`cursorSize`), `Gtk/FontName` (`fontSize`), `Xft/Antialias`, `Xft/Hinting`, `Xft/HintStyle "hintfull"`, `Xft/RGBA "rgb"`. |
 | **Qt5 / Qt6 (`qt5ct`, `qt6ct`)** | `qt5ct/qt5ct.conf`, `qt6ct/qt6ct.conf` | [raw_configs/qt5ct/qt5ct.conf](../../raw_configs/qt5ct/qt5ct.conf), [raw_configs/qt6ct/qt6ct.conf](../../raw_configs/qt6ct/qt6ct.conf) | Estilo `fusion` con plataforma `qtct`, iconos `Tela-circle-dark` y token `@FONT_SIZE@` reemplazado por `mySystem.fontSize`. |
 | **Terminal Alacritty** | `alacritty/alacritty.toml` | [modules/apps.nix](../../modules/apps.nix) | `font.size = fontSize`, `window.padding` adaptativo (`10` si `fontSize < 10`, `14` en caso contrario) y opacidad `1.0` en perfil `low`. |
@@ -83,7 +83,7 @@ Los parámetros de `mySystem` se propagan de forma determinista a todas las capa
 | **Navegadores (Brave/Chromium)** | `brave-flags.conf` | [modules/apps.nix](../../modules/apps.nix), [modules/scripts.nix](../../modules/scripts.nix) | `--force-device-scale-factor=<browserScale>` más las banderas de `extraBrowserFlags`. |
 
 ### Compatibilidad de Temas e Iconos en Debian
-[modules/style.nix](../../modules/style.nix) enlaza los paquetes del Nix Store tanto en `~/.local/share/{themes,icons}/` como en `~/.themes/` y `~/.icons/` (`WhiteSur-Dark`, `Tela-circle-dark`, `Bibata-Modern-Ice`) y genera `~/.local/share/icons/default/index.theme` heredando `Bibata-Modern-Ice`, manteniendo consistencia en aplicaciones Flatpak y binarios externos al entorno Nix.
+[modules/style.nix](../../modules/style.nix) enlaza los paquetes del Nix Store tanto en `~/.local/share/{themes,icons}/` como en `~/.themes/` y `~/.icons/` (`WhiteSur-Dark`, `Tela-circle-dark`, `${cursorTheme}` — por defecto `macOS` desde `pkgs.apple-cursor`) y genera `~/.local/share/icons/default/index.theme` heredando `${cursorTheme}`, manteniendo consistencia en aplicaciones Flatpak y binarios externos al entorno Nix.
 
 ---
 
