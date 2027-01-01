@@ -120,13 +120,13 @@
         "tooltip": false,
         "format": "{icon}",
         "format-icons": {
-            "notification": "<span foreground='red'><sup></sup></span>",
+            "notification": "<span foreground='#ff453a' size='xx-small' rise='3500'>●</span>",
             "none": "",
-            "dnd-notification": "<span foreground='red'><sup></sup></span>",
+            "dnd-notification": "<span foreground='#ff453a' size='xx-small' rise='3500'>●</span>",
             "dnd-none": "",
-            "inhibited-notification": "<span foreground='red'><sup></sup></span>",
+            "inhibited-notification": "<span foreground='#ff453a' size='xx-small' rise='3500'>●</span>",
             "inhibited-none": "",
-            "dnd-inhibited-notification": "<span foreground='red'><sup></sup></span>",
+            "dnd-inhibited-notification": "<span foreground='#ff453a' size='xx-small' rise='3500'>●</span>",
             "dnd-inhibited-none": ""
         },
         "return-type": "json",
