@@ -40,6 +40,7 @@ window#waybar {
 #battery,
 #language,
 #custom-notification,
+#custom-vpn,
 #custom-launcher,
 #custom-terminal,
 #custom-session {
@@ -63,6 +64,7 @@ window#waybar {
 #battery:hover,
 #language:hover,
 #custom-notification:hover,
+#custom-vpn:hover,
 #clock:hover,
 #custom-terminal:hover,
 #custom-session:hover {
@@ -152,6 +154,16 @@ window#waybar {
 /* ── Notificaciones ───────────────────────────────────────────────── */
 #custom-notification {
     color: @text-main;
+}
+
+/* ── VPN WireGuard (visible solo cuando wg0 está activo) ─────────── */
+#custom-vpn.connected {
+    color: @apple-green;
+}
+
+#custom-vpn.disconnected {
+    padding: 0;
+    margin: 0;
 }
 
 /* ── Accesos Auxiliares ───────────────────────────────────────────── */

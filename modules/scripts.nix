@@ -79,6 +79,12 @@
     executable = true;
   };
 
+  # Control rapido de cliente VPN WireGuard (on/off/toggle/status/enable/disable/import/waybar)
+  home.file.".local/bin/vpn-ctl" = {
+    source = ../raw_configs/scripts/vpn-ctl;
+    executable = true;
+  };
+
   # Control de energía y rendimiento GPU AMD (declarativo para atajos de teclado)
   home.file.".local/bin/gpu-performance" = {
     source = ../setup/amdgpu/amdgpu-performance;

@@ -53,7 +53,7 @@ El diseño separa la identidad personal en [`user.nix`](user.nix), los perfiles 
 | Aplicar un perfil específico | `./switch jorge@jorge-terciaria` | Evalúa y activa un perfil explícito de `flake.nix`. |
 | Validar sintaxis y evaluación Flake | `nix flake check .` | Verifica la evaluación de todos los perfiles auto-descubiertos en `hosts/`. |
 | Previsualizar aprovisionamiento Nivel 1 | `bash ./setup/instalar.sh --host example --dry-run` | Muestra el plan resuelto de núcleo base y módulos opcionales sin modificar el sistema. |
-| Instalar un módulo opcional aislado | `sudo bash ./setup/instalar.sh --only <modulo>` | Ejecuta únicamente un módulo de `setup/modules/` (`steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`, `netsec`). |
+| Instalar un módulo opcional aislado | `sudo bash ./setup/instalar.sh --only <modulo>` | Ejecuta únicamente un módulo de `setup/modules/` (`steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`, `netsec`, `vpn`). |
 | Recolección de basura Nix Store | `nix-collect-garbage -d` | Elimina generaciones antiguas y libera espacio en `/nix/store/`. |
 
 ---
@@ -64,7 +64,7 @@ El diseño separa la identidad personal en [`user.nix`](user.nix), los perfiles 
 
 | Hostname | Perfil Flake | Hardware y Rol |
 | :--- | :--- | :--- |
-| `jorge-terciaria` | `.#jorge@jorge-terciaria` | Panel interno 1080p (`eDP-1`), `performanceProfile = "low"` (Matte Solid), iGPU Intel UHD 620 aislada con dGPU AMD en `D3cold`, TLP dedicado y los 8 módulos opcionales habilitados. |
+| `jorge-terciaria` | `.#jorge@jorge-terciaria` | Panel interno 1080p (`eDP-1`), `performanceProfile = "low"` (Matte Solid), iGPU Intel UHD 620 aislada con dGPU AMD en `D3cold`, TLP dedicado y los 9 módulos opcionales habilitados. |
 | `jorge-secundaria` | `.#jorge@jorge-secundaria` | Dual display 768p (`HDMI-A-1`/`DP-1` + `eDP-1`), `performanceProfile = "balanced"`, 2 barras Waybar, `addreserved` de 228 px por franja dañada en `eDP-1`, 6 módulos opcionales activos (`KVM=0`, `NETSEC=0`). |
 | `example` | `.#jorge@example` | Plantilla genérica ligera (1080p, `performanceProfile = "low"`, todos los módulos opcionales en `0`) validada continuamente en CI. |
 | *(Default)* | `.#jorge` | Alias hacia `userConfig.defaultHost` (`jorge-terciaria`). |

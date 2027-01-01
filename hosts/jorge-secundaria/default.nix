@@ -58,6 +58,7 @@
         modules-center = [ "clock" ];
         modules-right = [
           "mpris"
+          "custom/vpn"
           "network"
           "bluetooth"
           "custom/notification"
@@ -85,6 +86,7 @@
         ];
         modules-center = [ "clock" ];
         modules-right = [
+          "custom/vpn"
           "network"
           "bluetooth"
           "custom/notification"

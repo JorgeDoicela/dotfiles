@@ -215,7 +215,19 @@ Para eliminar la causa raíz, [raw_configs/rclone/syncro-filters.txt](../../raw_
 
 ---
 
-## 14. Scripts Internos de Hyprland (`~/.config/hypr/`)
+## 14. Control de Cliente VPN WireGuard (`vpn-ctl`)
+
+* **Ubicación:** [raw_configs/scripts/vpn-ctl](../../raw_configs/scripts/vpn-ctl) enlazado a `~/.local/bin/vpn-ctl`.
+* **Propósito:** Gestionar el túnel WireGuard `wg0` sin versionar perfiles ni claves privadas en el repositorio, e integrar su estado en el módulo `custom/vpn` de Waybar:
+  * `vpn-ctl` / `vpn-ctl status [--ip]`: muestra estado de `wg0`, arranque automático (`wg-quick@wg0.service`), IPs asignadas, DNS en `/etc/resolv.conf` y, con `--ip`, la dirección IPv4 pública de salida.
+  * `vpn-ctl on` / `off` / `toggle`: levanta, detiene o alterna `wg0` vía `wg-quick` y envía `RTMIN+8` a Waybar para refresco inmediato.
+  * `vpn-ctl enable` / `disable`: habilita o deshabilita el arranque automático con `wg-quick@wg0.service`.
+  * `vpn-ctl import <archivo.conf>`: valida secciones y claves (`[Interface]`, `[Peer]`, `PrivateKey`, `PublicKey`), respalda `/etc/wireguard/wg0.conf` si existe, instala el nuevo perfil con permisos `0600` (`root:root`) y destruye el archivo temporal con `shred -u`.
+  * `vpn-ctl waybar`: lee `/sys/class/net/wg0` sin privilegios de `root` y devuelve JSON para Waybar (visible en verde solo cuando `wg0` está activa).
+
+---
+
+## 15. Scripts Internos de Hyprland (`~/.config/hypr/`)
 
 Además de las utilidades en `~/.local/bin/`, [modules/desktop.nix](../../modules/desktop.nix) enlaza 13 scripts internos de Hyprland bajo `~/.config/hypr/` y `~/.config/hypr/scripts/` para gestionar barra de estado, filtro de luz azul, capturas, selectores Rofi, menú de sesión y consulta de atajos.
 

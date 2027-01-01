@@ -16,7 +16,7 @@ REPO_ROOT="$(cd "$CURRENT_DIR/.." && pwd)"
 CURRENT_USER="${SUDO_USER:-$(logname 2>/dev/null || echo "jorge")}"
 CURRENT_HOST="$(hostname)"
 
-readonly AVAILABLE_MODULES=(steam wine kvm docker dotnet pseint antigravity netsec)
+readonly AVAILABLE_MODULES=(steam wine kvm docker dotnet pseint antigravity netsec vpn)
 
 # Defaults seguros (perfil ligero universal: 0 = deshabilitado)
 ENABLE_STEAM=0
@@ -27,6 +27,7 @@ ENABLE_DOTNET=0
 ENABLE_PSEINT=0
 ENABLE_ANTIGRAVITY=0
 ENABLE_NETSEC=0
+ENABLE_VPN=0
 
 ONLY_MODULE=""
 DRY_RUN=0
@@ -231,7 +232,7 @@ fi
 
 echo "=== INICIANDO APROVISIONAMIENTO NIVEL 1 (HOST: $CURRENT_HOST) ==="
 echo "=> Manifiesto: $MANIFEST_STATUS"
-echo "=> Módulos opcionales activos: steam=$ENABLE_STEAM wine=$ENABLE_WINE kvm=$ENABLE_KVM docker=$ENABLE_DOCKER dotnet=$ENABLE_DOTNET pseint=$ENABLE_PSEINT antigravity=$ENABLE_ANTIGRAVITY netsec=$ENABLE_NETSEC"
+echo "=> Módulos opcionales activos: steam=$ENABLE_STEAM wine=$ENABLE_WINE kvm=$ENABLE_KVM docker=$ENABLE_DOCKER dotnet=$ENABLE_DOTNET pseint=$ENABLE_PSEINT antigravity=$ENABLE_ANTIGRAVITY netsec=$ENABLE_NETSEC vpn=$ENABLE_VPN"
 
 # 1. Repositorios base de Debian y llave GPG de Brave
 echo "=> Copiando repositorios base y llave GPG de Brave..."

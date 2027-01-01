@@ -26,7 +26,7 @@ La identidad del operador y las preferencias portables se centralizan en un úni
 
 En `../home.nix` (`home.stateVersion = "24.05"`), el orden de precedencia del `PATH` de sesión agrega tres directorios de usuario:
 
-1. `$HOME/.local/bin`: scripts declarativos y wrappers de aplicaciones (`brave-browser`, `zoom`, `zapzap`, `sioyek`, `esword`, `syncro`, `ssh-ctl`, entre otros) gestionados por `../modules/scripts.nix`. Al figurar primero, los wrappers interceptan de forma controlada a los binarios del sistema (`/usr/bin/`).
+1. `$HOME/.local/bin`: scripts declarativos y wrappers de aplicaciones (`brave-browser`, `zoom`, `zapzap`, `sioyek`, `esword`, `syncro`, `ssh-ctl`, `vpn-ctl`, entre otros) gestionados por `../modules/scripts.nix`. Al figurar primero, los wrappers interceptan de forma controlada a los binarios del sistema (`/usr/bin/`).
 2. `$HOME/.nix-profile/bin`: binarios provistos por Nix y Home Manager en el perfil del usuario.
 3. `$HOME/.cargo/bin`: binarios y toolchains compilados o instalados mediante `rustup` y `cargo`.
 
@@ -320,6 +320,7 @@ La capa de ingeniería combina paquetes declarativos sin demonios residentes (Ni
 | Git y Contenedores (TUI) | `lazygit`, `lazydocker` | Nivel 2 (`../modules/apps.nix`) | Interfaces de terminal bajo demanda accesibles vía alias `lg` y `ld`. |
 | Seguridad y Secretos | `gitleaks`, `trivy`, `age`, `sops` | Nivel 2 (`../modules/apps.nix`) | Detección de secretos en repositorios (`gitleaks`), escaneo de vulnerabilidades en imágenes/dependencias (`trivy`) y cifrado declarativo de secretos (`age`, `sops`). |
 | Análisis de Red y Móvil | `wireshark`, `tshark`, `adb` | Nivel 1 (`../setup/modules/netsec.sh`) | Módulo opcional APT; configura `wireshark-common/install-setuid = true` y agrega al usuario al grupo `wireshark` para captura sin `root`. |
+| Cliente VPN WireGuard | `wireguard-tools`, `openresolv`, `vpn-ctl` | Nivel 1 (`../setup/modules/vpn.sh`) + Nivel 2 (`../modules/scripts.nix`) | Módulo opcional APT con arranque manual; `vpn-ctl` gestiona el túnel `wg0`, importa perfiles `0600` y alimenta Waybar (`custom/vpn`). |
 | Utilidades Base CLI | `rclone`, `jq`, `socat`, `nixfmt`, `tree`, `which`, `btop` | Nivel 2 (`../modules/apps.nix`, `../home.nix`) | Sincronización/FUSE en la nube, procesamiento JSON en wrappers Hyprland, sockets IPC, formateo Nix y monitorización de recursos. |
 
 ---

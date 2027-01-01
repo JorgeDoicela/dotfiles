@@ -1,0 +1,212 @@
+#!/usr/bin/env bash
+# Descripcion: Control rapido del cliente VPN WireGuard local (on/off/toggle/status/enable/disable/import/waybar)
+# Uso: vpn-ctl [status [--ip]|on|off|toggle|enable|disable|import <archivo.conf>|waybar]
+# Requiere: ip, wireguard-tools (wg-quick/wg), openresolv, sudo (para cambios de estado)
+
+set -euo pipefail
+IFS=$'\n\t'
+
+readonly IFACE="wg0"
+readonly CONF_FILE="/etc/wireguard/${IFACE}.conf"
+readonly SERVICE="wg-quick@${IFACE}.service"
+
+is_up() {
+    [ -d "/sys/class/net/${IFACE}" ]
+}
+
+notify_waybar() {
+    pkill -RTMIN+8 waybar 2>/dev/null || true
+}
+
+get_iface_ips() {
+    ip -o addr show dev "$IFACE" scope global 2>/dev/null \
+        | awk '{s = (NR > 1 ? s ", " : "") $4} END {print s}' || true
+}
+
+cmd_waybar() {
+    if is_up; then
+        local ips tooltip
+        ips="$(get_iface_ips)"
+        tooltip="VPN activa (${IFACE})"
+        if [ -n "$ips" ]; then
+            tooltip="${tooltip}\\nIP: ${ips}"
+        fi
+        printf '{"text":"󰖂","tooltip":"%s","class":"connected"}\n' "$tooltip"
+    else
+        printf '{"text":"","tooltip":"","class":"disconnected"}\n'
+    fi
+}
+
+cmd_status() {
+    local check_public_ip=0
+    if [ "${1:-}" = "--ip" ]; then
+        check_public_ip=1
+    fi
+
+    local enabled="desconocido"
+    if command -v systemctl >/dev/null 2>&1; then
+        enabled="$(systemctl is-enabled "$SERVICE" 2>/dev/null || true)"
+        enabled="${enabled:-disabled}"
+    fi
+
+    if is_up; then
+        local ips dns
+        ips="$(get_iface_ips)"
+        dns="$(awk '/^nameserver[[:space:]]+/ {s = (s != "" ? s ", " : "") $2} END {print s}' /etc/resolv.conf 2>/dev/null || true)"
+        echo "VPN (${IFACE}) : activa (arranque: ${enabled})"
+        echo "IP tunel    : ${ips:-sin asignar}"
+        echo "DNS activo  : ${dns:-desconocido}"
+        if command -v wg >/dev/null 2>&1; then
+            if [ "$EUID" -eq 0 ]; then
+                echo ""
+                wg show "$IFACE"
+            elif sudo -n wg show "$IFACE" >/dev/null 2>&1; then
+                echo ""
+                sudo -n wg show "$IFACE"
+            fi
+        fi
+    else
+        echo "VPN (${IFACE}) : inactiva (arranque: ${enabled})"
+    fi
+
+    if [ "$check_public_ip" -eq 1 ] && command -v curl >/dev/null 2>&1; then
+        local pub_ip
+        pub_ip="$(curl -4 -s --max-time 5 https://ifconfig.me 2>/dev/null || echo "no disponible")"
+        echo "IP publica  : ${pub_ip}"
+    fi
+}
+
+cmd_on() {
+    if ! command -v wg-quick >/dev/null 2>&1; then
+        echo "Error: wireguard-tools no esta instalado." >&2
+        echo "Instalalo con: sudo bash ~/dotfiles/setup/instalar.sh --only vpn" >&2
+        exit 1
+    fi
+
+    if is_up; then
+        echo "La interfaz ${IFACE} ya esta activa."
+        notify_waybar
+        cmd_status
+        return 0
+    fi
+
+    if ! sudo test -f "$CONF_FILE"; then
+        echo "Error: no existe ${CONF_FILE}." >&2
+        echo "Importa primero un perfil con: vpn-ctl import <archivo.conf>" >&2
+        exit 1
+    fi
+
+    sudo wg-quick up "$IFACE"
+    notify_waybar
+    cmd_status
+}
+
+cmd_off() {
+    if ! is_up; then
+        echo "La interfaz ${IFACE} ya esta inactiva."
+        notify_waybar
+        return 0
+    fi
+
+    sudo wg-quick down "$IFACE"
+    notify_waybar
+    cmd_status
+}
+
+cmd_toggle() {
+    if is_up; then
+        cmd_off
+    else
+        cmd_on
+    fi
+}
+
+cmd_enable() {
+    if ! sudo test -f "$CONF_FILE"; then
+        echo "Error: no existe ${CONF_FILE}. Importa un perfil antes de habilitar el arranque." >&2
+        exit 1
+    fi
+    sudo systemctl enable "$SERVICE"
+    cmd_status
+}
+
+cmd_disable() {
+    sudo systemctl disable "$SERVICE" 2>/dev/null || true
+    cmd_status
+}
+
+cmd_import() {
+    local src="${1:-}"
+    if [ -z "$src" ]; then
+        echo "Uso: vpn-ctl import <archivo.conf>" >&2
+        exit 1
+    fi
+    if [ ! -f "$src" ]; then
+        echo "Error: no se encuentra el archivo '${src}'." >&2
+        exit 1
+    fi
+    if ! grep -q '^\[Interface\]' "$src" \
+        || ! grep -q '^\[Peer\]' "$src" \
+        || ! grep -qE '^[[:space:]]*PrivateKey[[:space:]]*=' "$src" \
+        || ! grep -qE '^[[:space:]]*PublicKey[[:space:]]*=' "$src"; then
+        echo "Error: '${src}' no parece un perfil WireGuard valido (faltan secciones o claves)." >&2
+        exit 1
+    fi
+
+    if is_up; then
+        echo "Deteniendo ${IFACE} antes de actualizar el perfil..."
+        sudo wg-quick down "$IFACE"
+    fi
+
+    sudo install -d -m 700 -o root -g root /etc/wireguard
+    if sudo test -f "$CONF_FILE"; then
+        local backup
+        backup="${CONF_FILE}.bak.$(date +%Y%m%d_%H%M%S)"
+        sudo cp -a "$CONF_FILE" "$backup"
+        echo "Backup creado: ${backup}"
+    fi
+
+    sudo install -m 600 -o root -g root "$src" "$CONF_FILE"
+    if command -v shred >/dev/null 2>&1; then
+        shred -u "$src"
+    else
+        rm -f "$src"
+    fi
+
+    notify_waybar
+    echo "Perfil instalado en ${CONF_FILE} (0600 root:root) y archivo temporal eliminado."
+    echo "Ejecuta 'vpn-ctl on' para conectar."
+}
+
+usage() {
+    cat <<'EOF'
+Uso: vpn-ctl [comando]
+
+Comandos:
+  status [--ip]          Muestra estado de wg0, IP del tunel y DNS (--ip consulta IP publica)
+  on                     Levanta el tunel WireGuard (wg0)
+  off                    Detiene el tunel WireGuard (wg0)
+  toggle                 Alterna entre encendido y apagado
+  enable                 Habilita el arranque automatico (wg-quick@wg0.service)
+  disable                Deshabilita el arranque automatico
+  import <archivo.conf>  Instala un perfil en /etc/wireguard/wg0.conf (0600) y borra el original
+  waybar                 Salida JSON ligera para el modulo custom/vpn de Waybar
+EOF
+}
+
+case "${1:-status}" in
+    status)  shift || true; cmd_status "$@" ;;
+    on)      cmd_on ;;
+    off)     cmd_off ;;
+    toggle)  cmd_toggle ;;
+    enable)  cmd_enable ;;
+    disable) cmd_disable ;;
+    import)  shift; cmd_import "${1:-}" ;;
+    waybar)  cmd_waybar ;;
+    -h|--help|help) usage ;;
+    *)
+        echo "Error: comando desconocido '${1}'." >&2
+        usage >&2
+        exit 1
+        ;;
+esac

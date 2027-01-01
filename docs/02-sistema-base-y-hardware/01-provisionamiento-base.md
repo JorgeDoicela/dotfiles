@@ -21,6 +21,7 @@ El script [setup/instalar.sh](../../setup/instalar.sh) opera como orquestador de
 | [pseint.sh](../../setup/modules/pseint.sh) | `ENABLE_PSEINT` | PSeInt `20250314` en `/opt/pseint`, wrappers, iconos y `.desktop` |
 | [antigravity.sh](../../setup/modules/antigravity.sh) | `ENABLE_ANTIGRAVITY` | Repositorio APT `antigravity-app` y enlaces `/opt/antigravity-ide`, `/opt/agy` |
 | [netsec.sh](../../setup/modules/netsec.sh) | `ENABLE_NETSEC` | `wireshark`, `tshark`, `adb`, `debconf` setuid y pertenencia al grupo `wireshark` |
+| [vpn.sh](../../setup/modules/vpn.sh) | `ENABLE_VPN` | `wireguard-tools`, `openresolv` y directorio `/etc/wireguard` (`0700`, arranque manual) |
 
 Mecanismos de idempotencia aplicados en el despliegue:
 
@@ -178,6 +179,11 @@ Los siguientes módulos se ejecutan solo si su variable `ENABLE_*` está en `1` 
 * Preconfigura debconf de forma no interactiva (`wireshark-common wireshark-common/install-setuid boolean true`) para habilitar la captura de paquetes mediante `dumpcap` sin requerir ejecución como `root`.
 * Instala `wireshark`, `tshark` y `adb` con `DEBIAN_FRONTEND=noninteractive` y `--no-install-recommends`.
 * Incorpora a `$CURRENT_USER` al grupo de sistema `wireshark` (`usermod -aG wireshark "$CURRENT_USER"`) si el grupo existe tras la instalación.
+
+### 4.9 Cliente VPN WireGuard — `setup/modules/vpn.sh` (`ENABLE_VPN`)
+* Instala `wireguard-tools` y `openresolv` (necesario para que `wg-quick` gestione `/etc/resolv.conf` junto a `NetworkManager` sin `systemd-resolved`).
+* Crea `/etc/wireguard` con permisos `0700` (`root:root`). No versiona claves ni perfiles `wg0.conf` en Git y mantiene el arranque manual por defecto (`wg-quick@wg0.service` deshabilitado).
+* La importación del perfil por equipo y la operación diaria se gestionan con `~/.local/bin/vpn-ctl` (`vpn-ctl import <archivo.conf>` y `vpn-ctl on|off|status`).
 
 ---
 

@@ -48,7 +48,7 @@ docs/
 
 | Código | Documento | Alcance Técnico |
 | :---: | :--- | :--- |
-| `02.1` | [Aprovisionamiento Base](02-sistema-base-y-hardware/01-provisionamiento-base.md) | Orquestador idempotente `setup/instalar.sh` (Núcleo Base Universal y 8 módulos opcionales en `setup/modules/*.sh`: `steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`, `netsec`), `setup/aplicar-grub-sddm.sh`, keyrings GPG, SSH + `ufw limit`, GRUB drop-in y SDDM. |
+| `02.1` | [Aprovisionamiento Base](02-sistema-base-y-hardware/01-provisionamiento-base.md) | Orquestador idempotente `setup/instalar.sh` (Núcleo Base Universal y 9 módulos opcionales en `setup/modules/*.sh`: `steam`, `wine`, `kvm`, `docker`, `dotnet`, `pseint`, `antigravity`, `netsec`, `vpn`), `setup/aplicar-grub-sddm.sh`, keyrings GPG, SSH + `ufw limit`, GRUB drop-in y SDDM. |
 | `02.2` | [Gestión de GPU AMD e Híbrida](02-sistema-base-y-hardware/02-gestion-gpu-amdgpu.md) | Control dinámico DPM en `sysfs` (`low` vs `auto`), reglas udev, servicio `amdgpu-powersave`, mapeo `/usr/local/sbin/amdgpu-*` y `~/.local/bin/gpu-*`, y estrategia híbrida Intel UHD 620 + AMD Radeon R7 M360 (`D3cold`) en `jorge-terciaria`. |
 | `02.3` | [Gestión Energética y Estabilidad](02-sistema-base-y-hardware/03-gestion-energetica-y-estabilidad.md) | Arquitectura TLP drop-in (`tlp.conf`, `10-base.conf`, `99-jorge-terciaria.conf`), `sysctl`, swap defensiva `/home/swapfile`, `earlyoom`, arranque silencioso (`system.conf`, `fsck-silent.conf`), socket activation (`docker`, `libvirtd`, `cups`), timers enmascarados y `dpkg-divert` de GVFS. |
 
@@ -71,7 +71,7 @@ docs/
 
 | Código | Documento | Alcance Técnico |
 | :---: | :--- | :--- |
-| `05.1` | [Ecosistema de Scripts](05-operaciones-y-automatizacion/01-ecosistema-scripts.md) | Montaje FUSE de Google Drive en `~/.local/share/gdrive`, gestor `syncro` (targets `obsidian`, `meditaciones`, `ube` y filtros), `hypr-rotate`, `selector-libros.sh`, `ssh-ctl`, `sioyek`, wrappers inline de `modules/scripts.nix`, `./switch` y los 13 scripts internos de Hyprland. |
+| `05.1` | [Ecosistema de Scripts](05-operaciones-y-automatizacion/01-ecosistema-scripts.md) | Montaje FUSE de Google Drive en `~/.local/share/gdrive`, gestor `syncro` (targets `obsidian`, `meditaciones`, `ube` y filtros), `hypr-rotate`, `selector-libros.sh`, `ssh-ctl`, `vpn-ctl`, `sioyek`, wrappers inline de `modules/scripts.nix`, `./switch` y los 13 scripts internos de Hyprland. |
 | `05.2` | [Runbooks Operativos](05-operaciones-y-automatizacion/02-runbooks-operaciones.md) | 11 procedimientos estándar (SOP): aprovisionamiento desde cero, creación de hosts desde `hosts/example/`, flujo GitOps, rollback/GC de Nix, respaldo Obsidian, diagnóstico PCManFM-Qt/FUSE, ciclo de parches, firma SSH/OAuth Rclone, e-Sword en Wine 10, rescate SSH y virtualización KVM/QEMU (`setup/modules/kvm.sh`). |
 | `05.3` | [Pipeline Documental Académico](05-operaciones-y-automatizacion/03-pipeline-documental-academico.md) | Modelo bicanal de producción académica universitaria (UBE): canal formal APA 7 (`rubric-driven` + `python-docx`) y canal técnico tipográfico (`typst`), almacenamiento local y sincronización vía `syncro`. |
 

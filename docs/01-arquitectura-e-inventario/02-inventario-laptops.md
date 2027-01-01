@@ -66,6 +66,7 @@ Cada host declara en `system.conf` qué módulos opcionales de `setup/modules/` 
 | `ENABLE_PSEINT` | `pseint` | `1` | `1` | `0` |
 | `ENABLE_ANTIGRAVITY` | `antigravity` | `1` | `1` | `0` |
 | `ENABLE_NETSEC` | `netsec` | `1` | `0` | `0` |
+| `ENABLE_VPN` | `vpn` | `1` | `0` | `0` |
 
 Referencias de manifiestos: [hosts/jorge-terciaria/system.conf](../../hosts/jorge-terciaria/system.conf), [hosts/jorge-secundaria/system.conf](../../hosts/jorge-secundaria/system.conf) y [hosts/example/system.conf](../../hosts/example/system.conf).
 

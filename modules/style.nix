@@ -195,6 +195,7 @@
           ];
           modules-right = [
             "mpris"
+            "custom/vpn"
             "network"
             "bluetooth"
             "custom/notification"

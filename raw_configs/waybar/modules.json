@@ -145,5 +145,14 @@
         "format": "󰐥",
         "on-click": "~/.config/hypr/scripts/logoutlaunch.sh",
         "tooltip": "Menú de Apagado / Sesión"
+    },
+    "custom/vpn": {
+        "format": "{}",
+        "return-type": "json",
+        "interval": 10,
+        "signal": 8,
+        "exec": "vpn-ctl waybar",
+        "on-click": "alacritty -e bash -c 'vpn-ctl status --ip; echo; read -n 1 -s -r -p \"Presiona cualquier tecla para cerrar...\"'",
+        "tooltip": true
     }
 }
