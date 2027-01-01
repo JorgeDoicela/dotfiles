@@ -138,7 +138,7 @@
     },
     "custom/launcher": {
         "format": "",
-        "on-click": "pkill -x rofi 2>/dev/null; rofi -show drun",
+        "on-click": "rofi-launcher",
         "tooltip": "Menú de Aplicaciones"
     },
     "custom/session": {

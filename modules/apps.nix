@@ -137,7 +137,9 @@
     + (if config.mySystem.extraBrowserFlags != [ ] then "\n" + (lib.concatStringsSep "\n" config.mySystem.extraBrowserFlags) + "\n" else "");
   xdg.configFile."brave-browser-flags.conf".text = config.xdg.configFile."brave-flags.conf".text;
   xdg.configFile."chromium-flags.conf".text = config.xdg.configFile."brave-flags.conf".text;
-  xdg.configFile."electron-flags.conf".source = ../raw_configs/electron-flags.conf;
+  xdg.configFile."electron-flags.conf".text =
+    (builtins.readFile ../raw_configs/electron-flags.conf)
+    + (if config.mySystem.browserScale != "1" then "\n--force-device-scale-factor=${config.mySystem.browserScale}\n" else "");
 
   # Asociaciones de archivos por defecto
   xdg.configFile."mimeapps.list" = {

@@ -3,7 +3,7 @@
 {
   # Parámetros declarativos de escala de UI para jorge-secundaria (Pantalla 768p compacta)
   mySystem = {
-    performanceProfile = "balanced";
+    performanceProfile = "full";
     fontSize = 9;
     cursorSize = 20;
     waybarFontSize = "11px";
@@ -13,11 +13,11 @@
     browserScale = "0.8";
     hyprActiveBorder = "rgba(ffffffc6)"; # Borde blanco con incremento mínimo (~78% alfa vs 71% anterior)
     hyprRounding = 10;                  # Redondeo adaptado proporcionalmente a 768p (10px vs 14px en 1080p)
-    rofiLauncherPadding = "40px 80px 30px 308px"; # 80px base + 228px compensación franja rota eDP-1
+    rofiLauncherPadding = "40px 80px 30px 80px"; # Simétrico; rofi-launcher suma reserved[0] dinámicamente en eDP-1
     rofiLauncherColumns = 5;
     rofiLauncherLines = 3;
     rofiLauncherIconSize = "48px";
-    rofiBooksPadding = "30px 60px 20px 288px"; # 60px base + 228px compensación franja rota eDP-1
+    rofiBooksPadding = "30px 60px 20px 60px"; # Simétrico; selector-libros.sh suma reserved[0] dinámicamente en eDP-1
     rofiBooksLines = 7;
 
     # Dimensionamiento adaptativo de SwayNC para 768p (elimina desborde vertical de 860px)

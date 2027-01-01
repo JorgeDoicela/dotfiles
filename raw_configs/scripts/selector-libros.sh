@@ -6,6 +6,7 @@
 # - Cada subcarpeta detectada en disco se convierte automáticamente en una pestaña
 # - Filtrado y búsqueda instantánea sin mezclar categorías
 # ==============================================================================
+import json
 import os
 import sys
 import shutil
@@ -257,6 +258,31 @@ def main():
         "-modes", modes_arg,
         "-theme", theme_path,
     ]
+
+    # Compensación dinámica del margen izquierdo reservado (addreserved) del monitor activo en Hyprland
+    if shutil.which("hyprctl"):
+        try:
+            proc = subprocess.run(
+                ["hyprctl", "monitors", "-j"],
+                capture_output=True,
+                text=True,
+                timeout=1,
+                check=False,
+            )
+            if proc.returncode == 0 and proc.stdout:
+                monitors = json.loads(proc.stdout)
+                for mon in monitors:
+                    if mon.get("focused"):
+                        reserved = mon.get("reserved") or [0, 0, 0, 0]
+                        reserved_left = int(reserved[0]) if reserved else 0
+                        if reserved_left > 0:
+                            rofi_cmd.extend([
+                                "-theme-str",
+                                f"window {{ padding: 0px 0px 0px {reserved_left}px; }}",
+                            ])
+                        break
+        except (OSError, ValueError, subprocess.SubprocessError):
+            pass
 
     os.execvp("rofi", rofi_cmd)
 

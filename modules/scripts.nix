@@ -27,6 +27,31 @@
     executable = true;
   };
 
+  # Lanzador declarativo de Rofi con compensación dinámica de márgenes reservados (addreserved) por monitor
+  home.file.".local/bin/rofi-launcher" = {
+    executable = true;
+    text = ''
+      #!/usr/bin/env bash
+      set -euo pipefail
+
+      if pkill -x rofi >/dev/null 2>&1; then
+          exit 0
+      fi
+
+      RESERVED_LEFT=0
+      if command -v hyprctl >/dev/null 2>&1; then
+          RESERVED_LEFT=$(hyprctl monitors -j 2>/dev/null | ${pkgs.jq}/bin/jq -r '(.[] | select(.focused == true) | .reserved[0]) // 0' 2>/dev/null || echo 0)
+      fi
+
+      THEME_ARGS=(-theme "$HOME/.config/rofi/launcher.rasi")
+      if [[ "$RESERVED_LEFT" =~ ^[0-9]+$ ]] && [ "$RESERVED_LEFT" -gt 0 ]; then
+          THEME_ARGS+=(-theme-str "window { padding: 0px 0px 0px ''${RESERVED_LEFT}px; }")
+      fi
+
+      exec rofi -show drun "''${THEME_ARGS[@]}"
+    '';
+  };
+
   # Wrapper sincronizador de caché para Sioyek (previene SIGSEGV por PDFs modificados)
   home.file.".local/bin/sioyek" = {
     source = ../raw_configs/scripts/sioyek;
