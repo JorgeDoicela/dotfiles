@@ -245,7 +245,6 @@
         "file://${config.home.homeDirectory}/Descargas Descargas"
         "file://${config.home.homeDirectory}/Im%C3%A1genes Imágenes"
         "file://${config.home.homeDirectory}/V%C3%ADdeos Vídeos"
-        "file://${config.home.homeDirectory}/proyectos proyectos"
         "file://${config.home.homeDirectory}/Drive Drive"
       ];
       gtk3.extraConfig = {
@@ -314,5 +313,40 @@
     xdg.configFile."qt6ct/qt6ct.conf".text =
       builtins.replaceStrings [ "@FONT_SIZE@" ] [ (toString config.mySystem.fontSize) ]
         (builtins.readFile ../raw_configs/qt6ct/qt6ct.conf);
+
+    # Aliases declarativos de Fontconfig para Nerd Fonts (Waybar, terminal y fallback uniforme)
+    xdg.configFile."fontconfig/fonts.conf".text = ''
+      <?xml version="1.0"?>
+      <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+      <fontconfig>
+          <alias binding="strong">
+              <family>JetBrainsMono NF</family>
+              <prefer><family>JetBrainsMono Nerd Font</family></prefer>
+          </alias>
+          <alias binding="strong">
+              <family>JetBrainsMono NFM</family>
+              <prefer><family>JetBrainsMono Nerd Font Mono</family></prefer>
+          </alias>
+          <alias binding="strong">
+              <family>monospace</family>
+              <prefer>
+                  <family>JetBrainsMono Nerd Font Mono</family>
+                  <family>JetBrainsMono Nerd Font</family>
+              </prefer>
+          </alias>
+          <match target="pattern">
+              <test qual="any" name="family"><string>sans-serif</string></test>
+              <edit name="family" mode="append" binding="strong">
+                  <string>JetBrainsMono Nerd Font</string>
+              </edit>
+          </match>
+          <match target="pattern">
+              <test qual="any" name="family"><string>serif</string></test>
+              <edit name="family" mode="append" binding="strong">
+                  <string>JetBrainsMono Nerd Font</string>
+              </edit>
+          </match>
+      </fontconfig>
+    '';
   };
 }

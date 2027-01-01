@@ -282,9 +282,42 @@ in
   # Enlace declarativo de wlogout
   xdg.configFile."wlogout".source = ../raw_configs/wlogout;
 
-  # Enmascaramiento declarativo de filter-chain.service (PipeWire sin filtros custom)
+  # Enmascaramiento declarativo de servicios redundantes o gestionados vía exec-once en Hyprland
+  # - filter-chain.service: PipeWire sin filtros custom
+  # - hyprpaper.service / hypridle.service: lanzados por exec-once en hyprland.conf (evita doble instancia)
+  # - hyprsunset.service: retirado (reemplazado por wlsunset.service)
+  # - obex.service: transferencia Bluetooth OBEX sin uso en sesión
   xdg.configFile."systemd/user/filter-chain.service".source =
     config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/hyprpaper.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/hypridle.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/hyprsunset.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/obex.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+
+  # Drop-in declarativo para cohesión visual Qt6/Hyprland en el agente Polkit
+  xdg.configFile."systemd/user/hyprpolkitagent.service.d/override.conf".text = ''
+    [Service]
+    Environment=QT_QUICK_CONTROLS_STYLE=org.hyprland.style
+    Environment=QT_QPA_PLATFORMTHEME=qt6ct
+  '';
+
+  # Supresión declarativa de entradas XDG autostart redundantes (PipeWire reemplaza PulseAudio; sin lector Orca ni applet de impresión)
+  xdg.configFile."autostart/orca-autostart.desktop".text = ''
+    [Desktop Entry]
+    Hidden=true
+  '';
+  xdg.configFile."autostart/print-applet.desktop".text = ''
+    [Desktop Entry]
+    Hidden=true
+  '';
+  xdg.configFile."autostart/pulseaudio.desktop".text = ''
+    [Desktop Entry]
+    Hidden=true
+  '';
 
   # Servicio declarativo para fijar la retroiluminacion del teclado Dell al 50% al iniciar sesion grafica
   systemd.user.services.kbd-backlight = {

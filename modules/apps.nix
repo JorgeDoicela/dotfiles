@@ -10,6 +10,7 @@
     rclone
     jq
     socat
+    _7zz
 
     # Entorno de desarrollo JavaScript / TypeScript declarativo
     # NOTA DE VERSIÓN: Se fija nodejs_22 (versión Active LTS actual).
@@ -232,6 +233,7 @@
         "qt6ct"
         "nwg-look"
         "org.freedesktop.IBus.Setup"
+        "display-im7.q16"
         "nvim"
         "btop"
         "yazi"
