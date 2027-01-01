@@ -305,8 +305,12 @@
       Xft/RGBA "rgb"
     '';
 
-    # Cursor global predeterminado para aplicaciones aisladas
+    # Cursor global predeterminado para aplicaciones aisladas (XDG y ruta legacy X11/XWayland ~/.icons/default)
     home.file.".local/share/icons/default/index.theme".text = ''
+      [Icon Theme]
+      Inherits=${config.mySystem.cursorTheme}
+    '';
+    home.file.".icons/default/index.theme".text = ''
       [Icon Theme]
       Inherits=${config.mySystem.cursorTheme}
     '';

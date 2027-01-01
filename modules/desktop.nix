@@ -286,10 +286,14 @@ in
 
   # Enmascaramiento declarativo de servicios redundantes o gestionados vía exec-once en Hyprland
   # - filter-chain.service: PipeWire sin filtros custom
+  # - waybar.service: lanzado dinámicamente vía start_waybar.sh en hyprland.conf (evita doble instancia)
   # - hyprpaper.service / hypridle.service: lanzados por exec-once en hyprland.conf (evita doble instancia)
   # - hyprsunset.service: retirado (reemplazado por wlsunset.service)
   # - obex.service: transferencia Bluetooth OBEX sin uso en sesión
+  # - gcr-ssh-agent.{service,socket}: agente SSH de GNOME sin uso en esta sesión
   xdg.configFile."systemd/user/filter-chain.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/waybar.service".source =
     config.lib.file.mkOutOfStoreSymlink "/dev/null";
   xdg.configFile."systemd/user/hyprpaper.service".source =
     config.lib.file.mkOutOfStoreSymlink "/dev/null";
@@ -298,6 +302,10 @@ in
   xdg.configFile."systemd/user/hyprsunset.service".source =
     config.lib.file.mkOutOfStoreSymlink "/dev/null";
   xdg.configFile."systemd/user/obex.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/gcr-ssh-agent.service".source =
+    config.lib.file.mkOutOfStoreSymlink "/dev/null";
+  xdg.configFile."systemd/user/gcr-ssh-agent.socket".source =
     config.lib.file.mkOutOfStoreSymlink "/dev/null";
 
   # Drop-in declarativo para cohesión visual Qt6/Hyprland en el agente Polkit

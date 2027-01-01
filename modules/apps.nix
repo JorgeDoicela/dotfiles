@@ -147,6 +147,11 @@
     force = true;
   };
 
+  # Terminal XDG predeterminada (estándar xdg-terminal-exec)
+  xdg.configFile."xdg-terminals.list".text = ''
+    Alacritty.desktop
+  '';
+
   # Definicion declarativa de targets para el gestor syncro
   xdg.configFile."rclone/syncro-targets.conf".source = ../raw_configs/rclone/syncro-targets.conf;
 
