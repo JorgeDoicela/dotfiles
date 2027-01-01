@@ -112,7 +112,7 @@ Para eliminar la causa raíz, [raw_configs/rclone/syncro-filters.txt](../../raw_
 
 * **Ubicación:** [raw_configs/scripts/selector-libros.sh](../../raw_configs/scripts/selector-libros.sh)
 * **Objetivo:** Abrir libros, guías técnicas y documentos de estudio en el visor **Sioyek**.
-* **Integración:** Lanza un menú fullscreen en Rofi ([books.rasi](../../raw_configs/rofi/books.rasi)) con 5 pestañas fijas (`Todos`, `Recientes`, `Libros`, `Cristianos`, `Categorías`) para evitar desbordamiento horizontal. La pestaña `Categorías` lista todas las subcarpetas numeradas con conteo de libros y soporta navegación *drill-down* en la misma ventana (`Enter` entra a la categoría, `Volver a Categorías` regresa).
+* **Integración:** Lanza un menú fullscreen en Rofi ([books.rasi](../../raw_configs/rofi/books.rasi)) con 5 pestañas fijas (`Todos`, `Recientes`, `Libros`, `Cristianos`, `Categorías`) para evitar desbordamiento horizontal. La pestaña `Categorías` lista todas las subcarpetas numeradas con conteo de libros y soporta navegación *drill-down* en la misma ventana (`Enter` entra a la categoría, `Volver a Categorías` regresa). Consulta dinámicamente `reserved[0]` del monitor enfocado vía `hyprctl monitors -j` para compensar márgenes reservados (`addreserved`) sin desplazar monitores externos.
 * **Atajo en Hyprland:** **`Super + L`**.
 
 ---
@@ -131,10 +131,11 @@ Para eliminar la causa raíz, [raw_configs/rclone/syncro-filters.txt](../../raw_
 
 ---
 
-## 5. Wrapper Universal para Brave Browser (`brave-browser`)
+## 5. Wrappers Declarativos de Lanzamiento (`rofi-launcher` y `brave-browser`)
 
-* **Ubicación:** Generado por [modules/scripts.nix](../../modules/scripts.nix)
-* **Propósito:** Lee automáticamente todas las opciones y flags declarados en `~/.config/brave-flags.conf` (incluyendo aceleración VA-API por GPU y el factor de escala por host `--force-device-scale-factor`) y los pasa de forma transparente al binario del navegador `/usr/bin/brave-browser-stable`.
+* **Ubicación:** Generados por [modules/scripts.nix](../../modules/scripts.nix) en `~/.local/bin/rofi-launcher` y `~/.local/bin/brave-browser`.
+* **`rofi-launcher`:** Alterna el lanzador fullscreen de aplicaciones ([launcher.rasi](../../raw_configs/rofi/launcher.rasi)) desde `Super + Space` y `custom/launcher` de Waybar. Consulta `reserved[0]` del monitor activo mediante `hyprctl monitors -j` y aplica `-theme-str "window { padding: 0px 0px 0px <reserved_left>px; }"` cuando existe margen reservado (como los 228px de `eDP-1` en `jorge-secundaria`), manteniendo centrado el lanzador en monitores externos sin `addreserved`.
+* **`brave-browser`:** Lee automáticamente todas las opciones y flags declarados en `~/.config/brave-flags.conf` (incluyendo aceleración VA-API por GPU y el factor de escala por host `--force-device-scale-factor`) y los pasa de forma transparente al binario del navegador `/usr/bin/brave-browser-stable`.
 
 ---
 

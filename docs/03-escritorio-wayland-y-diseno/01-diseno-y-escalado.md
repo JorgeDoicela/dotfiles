@@ -30,7 +30,7 @@ Las 32 opciones declaradas en [modules/style.nix](../../modules/style.nix) const
 | 5 | `rofiFontSize` | `lib.types.str` | `"10"` | Tamaño tipográfico del lanzador Rofi en `rofi/config.rasi` (`@ROFI_FONT@`). |
 | 6 | `rofiWidth` | `lib.types.str` | `"600px"` | Ancho de la ventana de Rofi en `rofi/config.rasi` (`@ROFI_WIDTH@`). |
 | 7 | `rofiHeight` | `lib.types.str` | `"350px"` | Altura de la ventana de Rofi en `rofi/config.rasi` (`@ROFI_HEIGHT@`). |
-| 8 | `browserScale` | `lib.types.str` | `"1"` | Factor `--force-device-scale-factor` para navegadores Chromium/Brave. |
+| 8 | `browserScale` | `lib.types.str` | `"1"` | Factor `--force-device-scale-factor` para navegadores Chromium/Brave y aplicaciones Electron (`electron-flags.conf`). |
 | 9 | `extraBrowserFlags` | `lib.types.listOf lib.types.str` | `[ ]` | Banderas adicionales específicas de hardware para navegadores Chromium/Brave. |
 | 10 | `hyprHostEnv` | `lib.types.listOf lib.types.str` | `[ ]` | Variables de entorno específicas de hardware (formato `VAR,VALOR`) generadas en `hypr/host-env.conf`. |
 | 11 | `cursorSensitivity` | `lib.types.str` | `"0.2"` | Sensibilidad del puntero en Hyprland (`-1.0` a `1.0`), inyectada en `hypr/userprefs.conf`. |
@@ -48,19 +48,20 @@ Las 32 opciones declaradas en [modules/style.nix](../../modules/style.nix) const
 | 23 | `swayosdFontSize` | `lib.types.str` | `"13px"` | Tamaño tipográfico de SwayOSD inyectado en `swayosd/style.css` (`@SWAYOSD_FONT_SIZE@`). |
 | 24 | `swayosdPadding` | `lib.types.str` | `"6px 14px"` | Padding de la píldora de SwayOSD inyectado en `swayosd/style.css` (`@SWAYOSD_PADDING@`). |
 | 25 | `hyprshellFontSize` | `lib.types.str` | `"13px"` | Tamaño tipográfico de Hyprshell inyectado en `hyprshell/styles.css` (`@HYPRSHELL_FONT_SIZE@`). |
-| 26 | `rofiLauncherPadding` | `lib.types.str` | `"60px 120px 40px 120px"` | Padding (`top right bottom left`) para el lanzador fullscreen `rofi/launcher.rasi`. |
-| 27 | `rofiLauncherColumns` | `lib.types.int` | `6` | Número de columnas de la cuadrícula en `rofi/launcher.rasi`. |
-| 28 | `rofiLauncherLines` | `lib.types.int` | `4` | Número de filas de la cuadrícula en `rofi/launcher.rasi`. |
-| 29 | `rofiLauncherIconSize` | `lib.types.str` | `"64px"` | Tamaño de iconos de aplicaciones en `rofi/launcher.rasi`. |
-| 30 | `rofiBooksPadding` | `lib.types.str` | `"40px 80px 30px 80px"` | Padding (`top right bottom left`) para el selector fullscreen `rofi/books.rasi`. |
-| 31 | `rofiBooksLines` | `lib.types.int` | `10` | Número de filas visibles en `rofi/books.rasi`. |
-| 32 | `waybarConfig` | `lib.types.listOf lib.types.attrs` | 1 barra en `eDP-1` (`height = 26`, `spacing = 4`) | Estructura Nix de barras Waybar compilada a JSON en `~/.config/waybar/config.json`. |
+| 26 | `backlightDevice` | `lib.types.str` | `"intel_backlight"` | Dispositivo en `/sys/class/backlight/` inyectado en `swaync/config.json` (`@BACKLIGHT_DEVICE@`). |
+| 27 | `rofiLauncherPadding` | `lib.types.str` | `"60px 120px 40px 120px"` | Padding simétrico base (`top right bottom left`) para el lanzador fullscreen `rofi/launcher.rasi`. |
+| 28 | `rofiLauncherColumns` | `lib.types.int` | `6` | Número de columnas de la cuadrícula en `rofi/launcher.rasi`. |
+| 29 | `rofiLauncherLines` | `lib.types.int` | `4` | Número de filas de la cuadrícula en `rofi/launcher.rasi`. |
+| 30 | `rofiLauncherIconSize` | `lib.types.str` | `"64px"` | Tamaño de iconos de aplicaciones en `rofi/launcher.rasi`. |
+| 31 | `rofiBooksPadding` | `lib.types.str` | `"40px 80px 30px 80px"` | Padding simétrico base (`top right bottom left`) para el selector fullscreen `rofi/books.rasi`. |
+| 32 | `rofiBooksLines` | `lib.types.int` | `10` | Número de filas visibles en `rofi/books.rasi`. |
+| 33 | `waybarConfig` | `lib.types.listOf lib.types.attrs` | 1 barra en `eDP-1` (`height = 26`, `spacing = 4`) | Estructura Nix de barras Waybar compilada a JSON en `~/.config/waybar/config.json`. |
 
 ### Perfiles de Rendimiento Escalonado (`performanceProfile`)
 Cada host selecciona su perfil en `hosts/<host>/default.nix`, generando `~/.config/hypr/performance.conf` y controlando `~/.config/hypr/windowrules-opacity.conf` en [modules/desktop.nix](../../modules/desktop.nix):
 * **`low` (Modo Matte Solid — `jorge-terciaria`, `example`):** Desactiva `blur`, `shadow` y `animations`; fija `active_opacity = 1.0` e `inactive_opacity = 1.0` en Hyprland y Alacritty (`opacity = 1.0`, `blur = false`), omite las reglas de `windowrules-opacity.conf`, eleva los fondos de Waybar (`rgba(28, 28, 30, 0.96)`) y Rofi (`rgba(15, 15, 18, 0.95)`) y define `col.inactive_border = rgba(3a3a3cff)`.
-* **`balanced` (`jorge-secundaria`):** Habilita animaciones, reglas de opacidad de [windowrules-opacity.conf](../../raw_configs/hypr/windowrules-opacity.conf) y `blur` de 1 pasada (`size = 6`, `passes = 1`) sin sombras.
-* **`full` (Valor por defecto):** Habilita `blur` de 2 pasadas (`size = 8`, `passes = 2`), sombras, reglas de opacidad y animaciones.
+* **`balanced`:** Habilita animaciones, reglas de opacidad de [windowrules-opacity.conf](../../raw_configs/hypr/windowrules-opacity.conf) y `blur` de 1 pasada (`size = 6`, `passes = 1`) sin sombras.
+* **`full` (Valor por defecto — `jorge-secundaria`):** Habilita `blur` de 2 pasadas (`size = 8`, `passes = 2`), sombras, reglas de opacidad y animaciones.
 
 ---
 
@@ -76,11 +77,12 @@ Los parámetros de `mySystem` se propagan de forma determinista a todas las capa
 | **Terminal Alacritty** | `alacritty/alacritty.toml` | [modules/apps.nix](../../modules/apps.nix) | `font.size = fontSize`, `window.padding` adaptativo (`10` si `fontSize < 10`, `14` en caso contrario) y opacidad `1.0` en perfil `low`. |
 | **Waybar** | `waybar/config.json`, `waybar/modules.json`, `waybar/style.css`, `waybar/theme.css`, `waybar/config_vertical.json` | [raw_configs/waybar/](../../raw_configs/waybar/) | `waybarConfig` (JSON), `@WAYBAR_FONT_SIZE@` en `style.css`, `@WAYBAR_BAR_BG@` en `theme.css` (`0.96` en `low`, `0.65` en el resto), `modules.json` y perfil vertical `config_vertical.json`. |
 | **Rofi** | `rofi/theme.rasi`, `rofi/config.rasi`, `rofi/launcher.rasi`, `rofi/books.rasi` | [raw_configs/rofi/](../../raw_configs/rofi/) | `@ROFI_MAIN_BG@` en `theme.rasi` (`0.95` en `low`, `0.78` en el resto); `@ROFI_FONT@`, `@ROFI_WIDTH@`, `@ROFI_HEIGHT@` en `config.rasi`; `@ROFI_FONT_SIZE@`, `@ROFI_LAUNCHER_*@` en `launcher.rasi`; `@ROFI_FONT_SIZE@`, `@ROFI_BOOKS_*@` en `books.rasi`. |
-| **SwayNC** | `swaync/config.json`, `swaync/style.css` | [raw_configs/swaync/](../../raw_configs/swaync/) | `@SWAYNC_WIDTH@`, `@SWAYNC_HEIGHT@`, `@SWAYNC_NOTIFICATION_WIDTH@`, `@SWAYNC_ICON_SIZE@` en `config.json`; `@SWAYNC_TITLE_SIZE@`, `@SWAYNC_SUMMARY_SIZE@`, `@SWAYNC_BODY_SIZE@` en `style.css`. |
+| **SwayNC** | `swaync/config.json`, `swaync/style.css` | [raw_configs/swaync/](../../raw_configs/swaync/) | `@SWAYNC_WIDTH@`, `@SWAYNC_HEIGHT@`, `@SWAYNC_NOTIFICATION_WIDTH@`, `@SWAYNC_ICON_SIZE@`, `@BACKLIGHT_DEVICE@` en `config.json`; `@SWAYNC_TITLE_SIZE@`, `@SWAYNC_SUMMARY_SIZE@`, `@SWAYNC_BODY_SIZE@` en `style.css`. |
 | **SwayOSD** | `swayosd/style.css` | [raw_configs/swayosd/style.css](../../raw_configs/swayosd/style.css) | `@SWAYOSD_FONT_SIZE@` (`swayosdFontSize`) y `@SWAYOSD_PADDING@` (`swayosdPadding`). |
 | **Hyprshell** | `hyprshell/config.toml`, `hyprshell/styles.css` | [raw_configs/hyprshell/](../../raw_configs/hyprshell/) | `config.toml` enlazado directamente y `@HYPRSHELL_FONT_SIZE@` (`hyprshellFontSize`) inyectado en `styles.css`. |
 | **wlogout** | `wlogout/layout_1`, `wlogout/layout_2`, `wlogout/style_1.css`, `wlogout/style_2.css`, `wlogout/icons/` | [raw_configs/wlogout/](../../raw_configs/wlogout/) | Directorio completo enlazado declarativamente a `~/.config/wlogout` con dos variantes de disposición (`layout_1`/`layout_2`) y estilos asociados (`style_1.css`/`style_2.css`). |
-| **Navegadores (Brave/Chromium)** | `brave-flags.conf` | [modules/apps.nix](../../modules/apps.nix), [modules/scripts.nix](../../modules/scripts.nix) | `--force-device-scale-factor=<browserScale>` más las banderas de `extraBrowserFlags`. |
+| **Navegadores y Electron** | `brave-flags.conf`, `chromium-flags.conf`, `electron-flags.conf` | [modules/apps.nix](../../modules/apps.nix), [modules/scripts.nix](../../modules/scripts.nix) | `--force-device-scale-factor=<browserScale>` (cuando `browserScale != "1"`) en Brave/Chromium y Electron, más `extraBrowserFlags` en navegadores. |
+| **Fontconfig** | `fontconfig/fonts.conf` | [modules/style.nix](../../modules/style.nix) | Declara `<dir>~/.nix-profile/share/fonts</dir>` y aliases Nerd Font (`JetBrainsMono NF`, `JetBrainsMono NFM`, `monospace`, fallback `sans-serif`/`serif`). |
 
 ### Compatibilidad de Temas e Iconos en Debian
 [modules/style.nix](../../modules/style.nix) enlaza los paquetes del Nix Store tanto en `~/.local/share/{themes,icons}/` como en `~/.themes/` y `~/.icons/` (`WhiteSur-Dark`, `Tela-circle-dark`, `${cursorTheme}` — por defecto `macOS` desde `pkgs.apple-cursor`) y genera `~/.local/share/icons/default/index.theme` heredando `${cursorTheme}`, manteniendo consistencia en aplicaciones Flatpak y binarios externos al entorno Nix.
