@@ -14,9 +14,9 @@
   * Pantallas:
     * Panel interno `eDP-1` a 1366x768 (768p nativo), posicionado en `1366x0` (derecha).
     * Monitor externo `HDMI-A-1` / `DP-1` a 1366x768, posicionado en `0x0` (izquierda).
-  * Workaround físico: La pantalla interna de la laptop tiene una franja rota en su margen izquierdo, compensada mediante directiva de Hyprland (`monitor = eDP-1, addreserved, 0, 0, 228, 0`) y paddings dedicados en Rofi (`rofiLauncherPadding`, `rofiBooksPadding`) en `mySystem`.
+  * Workaround físico: La pantalla interna de la laptop tiene una franja rota en su margen izquierdo, compensada mediante directiva de Hyprland (`monitor = eDP-1, addreserved, 0, 0, 228, 0`). En Rofi (`rofi-launcher` y `selector-libros.sh`), la compensación se aplica dinámicamente leyendo `reserved[0]` del monitor activo vía `hyprctl monitors -j` (`window { padding: 0px 0px 0px <reserved_left>px; }`), manteniendo centrados tanto `eDP-1` (+228px) como `HDMI-A-1` (+0px).
   * Workspaces: Intercalados en bloques de 2 (eDP-1: 1, 2, 5, 6, 9, 10; HDMI-A-1: 3, 4, 7, 8).
-  * Escala: Compacta (9pt GTK/DConf, Waybar 11px, cursor macOS 20px vía `apple-cursor`, browserScale 0.8, hyprActiveBorder "rgba(ffffffc6)", hyprRounding 10, SwayNC 300x620px, SwayOSD 11px, Hyprshell 11px).
+  * Escala y hardware: Compacta (9pt GTK/Qt/DConf, Waybar 11px, cursor macOS 20px vía `apple-cursor`, `browserScale = "0.8"` aplicado a Brave/Chromium y `electron-flags.conf`, `performanceProfile = "full"` acorde a Ryzen 8 hilos / 16 GB RAM, `backlightDevice = "amdgpu_bl0"` en SwayNC, `hyprActiveBorder = "rgba(ffffffc6)"`, `hyprRounding = 10`, SwayNC 300x620px, SwayOSD 11px, Hyprshell 11px).
 
 ---
 

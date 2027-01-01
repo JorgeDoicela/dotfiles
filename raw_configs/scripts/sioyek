@@ -21,11 +21,12 @@ Estrategia Profesional:
 3. Resiliencia activa: Si Sioyek retornara código 139 (crashed), purga de inmediato el registro
    del archivo en shared.db y lo relanza limpio de forma transparente.
 """
-import os
-import sys
-import sqlite3
+import contextlib
 import hashlib
+import os
+import sqlite3
 import subprocess
+import sys
 
 SIOYEK_BIN = "/usr/bin/sioyek"
 
@@ -42,27 +43,21 @@ def purge_db_records(file_paths):
         hashes_to_purge = set()
 
         if os.path.isfile(local_db):
-            try:
-                with sqlite3.connect(local_db, timeout=0.5) as conn:
-                    cur = conn.cursor()
-                    for c in candidates:
-                        rows = cur.execute("SELECT hash FROM document_hash WHERE path = ?", (c,)).fetchall()
-                        for r in rows:
-                            hashes_to_purge.add(r[0])
-                        cur.execute("DELETE FROM document_hash WHERE path = ?", (c,))
-                    conn.commit()
-            except Exception:
-                pass
+            with contextlib.suppress(sqlite3.Error, OSError), sqlite3.connect(local_db, timeout=0.5) as conn:
+                cur = conn.cursor()
+                for c in candidates:
+                    rows = cur.execute("SELECT hash FROM document_hash WHERE path = ?", (c,)).fetchall()
+                    for r in rows:
+                        hashes_to_purge.add(r[0])
+                    cur.execute("DELETE FROM document_hash WHERE path = ?", (c,))
+                conn.commit()
 
         if os.path.isfile(shared_db) and hashes_to_purge:
-            try:
-                with sqlite3.connect(shared_db, timeout=0.5) as conn:
-                    cur = conn.cursor()
-                    for h in hashes_to_purge:
-                        cur.execute("DELETE FROM opened_books WHERE path = ?", (h,))
-                    conn.commit()
-            except Exception:
-                pass
+            with contextlib.suppress(sqlite3.Error, OSError), sqlite3.connect(shared_db, timeout=0.5) as conn:
+                cur = conn.cursor()
+                for h in hashes_to_purge:
+                    cur.execute("DELETE FROM opened_books WHERE path = ?", (h,))
+                conn.commit()
 
 
 def sanitize_on_change(file_paths):
@@ -86,21 +81,18 @@ def sanitize_on_change(file_paths):
             continue
 
         # Para libros y lecturas estáticas, comparar hash MD5
-        try:
-            with sqlite3.connect(local_db, timeout=0.5) as conn:
-                cur = conn.cursor()
-                row = cur.execute(
-                    "SELECT hash FROM document_hash WHERE path IN (?, ?)",
-                    (abs_path, real_path),
-                ).fetchone()
-                if row:
-                    cached = row[0]
-                    with open(target, "rb") as f:
-                        current_md5 = hashlib.md5(f.read()).hexdigest()
-                    if current_md5 != cached:
-                        to_purge.append(target)
-        except Exception:
-            pass
+        with contextlib.suppress(sqlite3.Error, OSError), sqlite3.connect(local_db, timeout=0.5) as conn:
+            cur = conn.cursor()
+            row = cur.execute(
+                "SELECT hash FROM document_hash WHERE path IN (?, ?)",
+                (abs_path, real_path),
+            ).fetchone()
+            if row:
+                cached = row[0]
+                with open(target, "rb") as f:
+                    current_md5 = hashlib.md5(f.read()).hexdigest()
+                if current_md5 != cached:
+                    to_purge.append(target)
 
     if to_purge:
         purge_db_records(to_purge)
@@ -117,13 +109,13 @@ def main():
         sanitize_on_change(target_files)
 
     try:
-        res = subprocess.run([SIOYEK_BIN] + sys.argv[1:])
+        res = subprocess.run([SIOYEK_BIN] + sys.argv[1:], check=False)
         if res.returncode in (139, -11):
             if target_files:
                 purge_db_records(target_files)
             os.execv(SIOYEK_BIN, [SIOYEK_BIN] + sys.argv[1:])
         sys.exit(res.returncode)
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         os.execv(SIOYEK_BIN, [SIOYEK_BIN] + sys.argv[1:])
 
 

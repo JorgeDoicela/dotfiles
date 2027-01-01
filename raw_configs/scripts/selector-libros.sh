@@ -6,12 +6,13 @@
 # - Cada subcarpeta detectada en disco se convierte automáticamente en una pestaña
 # - Filtrado y búsqueda instantánea sin mezclar categorías
 # ==============================================================================
+import contextlib
 import json
 import os
-import sys
 import shutil
 import sqlite3
 import subprocess
+import sys
 
 home = os.path.expanduser("~")
 db_local = os.path.join(home, ".local/share/sioyek/local.db")
@@ -38,11 +39,9 @@ def open_target_book(book_path):
         start_new_session=True,
         close_fds=True,
     )
-    try:
+    with contextlib.suppress(OSError):
         sys.stdout.close()
         sys.stderr.close()
-    except Exception:
-        pass
     # Forzar el cierre inmediato y limpio de Rofi para liberar el foco y el layer surface
     subprocess.Popen(
         ["pkill", "-x", "rofi"],
@@ -59,8 +58,7 @@ def get_recent_books():
     recent = []
     seen = set()
     if os.path.isfile(db_local) and os.path.isfile(db_shared):
-        try:
-            con = sqlite3.connect(db_local)
+        with contextlib.suppress(sqlite3.Error, OSError), sqlite3.connect(db_local) as con:
             con.execute(f'ATTACH DATABASE "{db_shared}" AS shared')
             query = """
             SELECT d.path, s.last_access_time
@@ -76,8 +74,6 @@ def get_recent_books():
                     tag = f" [{parent_dir}]" if parent_dir not in ("Libros", "Libros cristianos") else ""
                     recent.append((f"[Reciente] {title}{tag}", path))
                     seen.add(path)
-        except Exception:
-            pass
     return recent
 
 
@@ -140,15 +136,12 @@ def list_categories():
         if not os.path.isdir(sdir):
             continue
         sub_entries = []
-        try:
-            with os.scandir(sdir) as it:
-                for entry in it:
-                    if entry.is_dir() and not entry.name.startswith("."):
-                        books = scan_directory(entry.path, is_recursive=True)
-                        if books:
-                            sub_entries.append((entry.name, entry.path, len(books)))
-        except Exception:
-            pass
+        with contextlib.suppress(OSError), os.scandir(sdir) as it:
+            for entry in it:
+                if entry.is_dir() and not entry.name.startswith("."):
+                    books = scan_directory(entry.path, is_recursive=True)
+                    if books:
+                        sub_entries.append((entry.name, entry.path, len(books)))
         sub_entries.sort(key=lambda x: x[0].lower())
         for name, path, count in sub_entries:
             categories.append((f"[{lib_tag}] {name} ({count})", f"cat:{path}"))
