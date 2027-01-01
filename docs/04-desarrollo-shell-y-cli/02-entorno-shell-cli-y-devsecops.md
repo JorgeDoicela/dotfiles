@@ -88,6 +88,8 @@ flowchart LR
 
 * **Función wrapper `y()` (`initContent`):**
   Envuelve `yazi` creando un archivo temporal mediante `mktemp -t "yazi-cwd.XXXXXX"` y pasando `--cwd-file="$tmp"`. Al cerrar `yazi`, lee la ruta escrita en `$tmp`; si no está vacía y difiere de `$PWD`, ejecuta `builtin cd -- "$cwd"` y elimina el archivo temporal. Esto permite que la navegación dentro de Yazi persista en el directorio actual del shell padre.
+* **Función wrapper `ssh()` (`initContent`):**
+  Evalúa `${TERM:-}` al invocar `ssh` y, si corresponde a un terminal moderno ausente en `ncurses-base` de servidores mínimos (`alacritty*`, `xterm-kitty`, `xterm-ghostty`, `foot*`, `wezterm`, `rio`), delega a `TERM=xterm-256color command ssh "$@"`. Conserva el terminfo nativo en sesiones locales sin modificar `~/.ssh/config`.
 
 ### 2.2 Prompt Starship (`programs.starship` y `../raw_configs/starship/starship.toml`)
 

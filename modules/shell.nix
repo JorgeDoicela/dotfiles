@@ -181,6 +181,18 @@
         fi
         rm -f -- "$tmp"
       }
+
+      # Compatibilidad terminfo en servidores remotos sin ncurses-term
+      function ssh() {
+        case "''${TERM:-}" in
+          alacritty*|xterm-kitty|xterm-ghostty|foot*|wezterm|rio)
+            TERM=xterm-256color command ssh "$@"
+            ;;
+          *)
+            command ssh "$@"
+            ;;
+        esac
+      }
     '';
   };
 }
