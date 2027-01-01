@@ -15,6 +15,7 @@ in
     slurp
     swappy
     wl-clipboard
+    wl-clip-persist
     cliphist
     brightnessctl
     playerctl
