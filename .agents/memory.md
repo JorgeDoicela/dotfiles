@@ -4,7 +4,7 @@
 
 * **`jorge-terciaria` (Laptop Terciaria — Lectura, Estudio y Multimedia):**
   * Pantalla: Panel interno `eDP-1` a 1920x1080 (1080p nativo).
-  * Escala: Estándar (11pt GTK/Qt6/DConf, Waybar 13px, cursor Bibata 24px).
+  * Escala: Estándar (11pt GTK/Qt6/DConf, Waybar 13px, cursor macOS 24px vía `apple-cursor`).
   * Perfil térmico y visual: `performanceProfile = "low"` (cero blur, sombras ni animaciones costosas) y arquitectura TLP modular en drop-ins (`setup/etc/tlp.d/10-base.conf` universal + `setup/etc/tlp.d/99-jorge-terciaria.conf` específico del host: sin Turbo Boost en AC/BAT, EPP `balance_power`, `CPU_MAX_PERF` 70%/55%, Intel UHD 620 limitada a 850/600 MHz, Runtime PM `auto` excluyendo `ath10k_pci`, `PCIE_ASPM=default` y `WIFI_PWR=off` para QCA9377, `AHCI_RUNTIME_PM_ON_AC/BAT=on` para evitar suspensión de puertos SATA y pausas de 3–5 s al despertar discos, y discos por ID persistente con `DISK_SPINDOWN_TIMEOUT="0 0"` y `APM=192` en batería para el HDD `/home`).
   * Touchpad: Calibrado para respuesta ágil con `cursorSensitivity = "0.35"` y `scrollFactor = "0.27"`.
   * Gráficos: Híbrido Intel UHD 620 (VA-API H.264/VP9/HEVC) + AMD Radeon R7 M360 dedicada con `amdgpu-powersave`. La sesión gráfica y Brave están anclados a la iGPU Intel (`0000:00:02.0` / `8086:5917`) mediante `LIBVA_DRIVER_NAME=iHD`, `DRI_PRIME=0`, `VK_DRIVER_FILES=intel_icd.json`, `MESA_VK_DEVICE_SELECT=8086:5917!` y `--render-node-override=/dev/dri/by-path/pci-0000:00:02.0-render` en `hosts/jorge-terciaria/default.nix`, evitando que Chromium/Vulkan despierten la dGPU AMD de `D3cold`. **Restricción crítica de Aquamarine:** nunca usar `AQ_DRM_DEVICES` con rutas `/dev/dri/by-path/pci-0000:00:02.0-card` porque Aquamarine usa `:` como delimitador y aborta `CBackend::create()`; además la dGPU AMD carece de KMS y Aquamarine la omite automáticamente.
@@ -16,7 +16,7 @@
     * Monitor externo `HDMI-A-1` / `DP-1` a 1366x768, posicionado en `0x0` (izquierda).
   * Workaround físico: La pantalla interna de la laptop tiene una franja rota en su margen izquierdo, compensada mediante directiva de Hyprland (`monitor = eDP-1, addreserved, 0, 0, 228, 0`) y paddings dedicados en Rofi (`rofiLauncherPadding`, `rofiBooksPadding`) en `mySystem`.
   * Workspaces: Intercalados en bloques de 2 (eDP-1: 1, 2, 5, 6, 9, 10; HDMI-A-1: 3, 4, 7, 8).
-  * Escala: Compacta (9pt GTK/DConf, Waybar 11px, cursor Bibata 20px, browserScale 0.8, hyprActiveBorder "rgba(ffffffc6)", hyprRounding 10, SwayNC 300x620px, SwayOSD 11px, Hyprshell 11px).
+  * Escala: Compacta (9pt GTK/DConf, Waybar 11px, cursor macOS 20px vía `apple-cursor`, browserScale 0.8, hyprActiveBorder "rgba(ffffffc6)", hyprRounding 10, SwayNC 300x620px, SwayOSD 11px, Hyprshell 11px).
 
 ---
 
