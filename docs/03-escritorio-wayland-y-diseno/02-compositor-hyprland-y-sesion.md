@@ -325,6 +325,9 @@ Las unidades de usuario declaradas en [modules/desktop.nix](../../modules/deskto
 * [raw_configs/hyprshell/config.toml](../../raw_configs/hyprshell/config.toml): esquema `version = 4`, activa `[windows.switch]` con `key = "Tab"`, `modifier = "alt"` y `filter_by = []`.
 * [raw_configs/hyprshell/styles.css](../../raw_configs/hyprshell/styles.css): tema oscuro translúcido parametrizado con `@HYPRSHELL_FONT_SIZE@` desde `config.mySystem.hyprshellFontSize`.
 
+> [!WARNING]
+> **Compatibilidad de versión (`hyprshell` vs Hyprland de Debian):** `hyprshell >= 4.10.11` elimina el fallback de sintaxis legacy y exige `Hyprland >= 0.57.0` (soporte `eval` del gestor Lua). Mientras Debian `trixie-backports` provea `Hyprland 0.55.2`, `flake.lock` debe mantenerse fijado en la revisión que provee `hyprshell 4.10.8`. Antes de ejecutar `nix flake update`, verificar `apt-cache policy hyprland`.
+
 #### SwayNC (`raw_configs/swaync/`)
 
 * [raw_configs/swaync/config.json](../../raw_configs/swaync/config.json): posicionado en esquina superior derecha (`layer = "overlay"`), timeouts `10s` (normal), `5s` (baja) y `0` (crítica persistente), soporte 2FA y respuestas en línea. Parametrizado mediante `@SWAYNC_WIDTH@`, `@SWAYNC_HEIGHT@`, `@SWAYNC_NOTIFICATION_WIDTH@` y `@SWAYNC_ICON_SIZE@`. Incluye widgets `title`, `dnd`, `notifications`, `volume`, `backlight` y `buttons-grid` con accesos directos a `~/.config/hypr/toggle_sunset.sh` ("Modo Noche") y `hyprlock` ("Bloquear").

@@ -28,6 +28,7 @@
 2. **Modelo Híbrido Debian + Home Manager:**
    * Drivers Mesa, kernel y Hyprland base corren en Debian nativo para máxima aceleración 3D/Vulkan y cero problemas de ABI con librerías dinámicas (`radeonsi_dri.so`).
    * Home Manager opera en modo Standalone gestionando paquetes de usuario, servicios systemd de sesión y dotfiles.
+   * **Restricción crítica `hyprshell` vs Hyprland (`trixie-backports`):** `hyprshell >= 4.10.11` exige `Hyprland >= 0.57.0` (soporte `eval` del config manager Lua) y falla al registrar keybinds sobre `Hyprland 0.55.2` de Debian. Mantener `flake.lock` en una revisión con `hyprshell 4.10.8` hasta que Debian backports actualice Hyprland a `>= 0.57.0`.
 3. **Escala Nativa 1.0 vs Escalado Fraccional:**
    * Se prohíbe el escalado menor a 1.0 en Wayland por degradación tipográfica y remuestreo borroso.
    * La densidad visual se adapta mediante las opciones de tipografía y paddings en `mySystem` ([modules/style.nix](../modules/style.nix)).
